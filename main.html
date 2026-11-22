@@ -3720,13 +3720,11 @@ async function sbSync(manual){
   if(!localStorage.getItem('ss_pulled')){await syncPull();if(!localStorage.getItem('ss_pulled')){sbBusy=false;return}}
   const wasClean=!svDirty();   // الحجوزات/ردود البوابة المستوردة تُعلَّم «مستوردة» في السحابة، فتُحفظ فورًا ما دام لا توجد تعديلات يدوية معلّقة
   try{
-    const rows=await (await sbReq('bookings?imported=eq.false&select=id,payload&order=created_at.asc')).json();
+    // «حجز» ذرّي: نعلّم الحجوزات مستوردة ونستلمها في طلب واحد، فلا يستورد جهازان نفس الحجز (كان يكرر الجلسة والعميل والفاتورة)
+    const rows=await (await sbReq('bookings?imported=eq.false&select=id,payload&order=created_at.asc',{method:'PATCH',body:JSON.stringify({imported:true}),headers:{Prefer:'return=representation'}})).json();
     let n=0,first=null,firstC=null;
     rows.forEach(r=>{const x=PR.addBooking(r.payload,true);if(x){const cid=BZ.fromBooking(r.payload,x.id,x.isNew);if(x.isNew){n++;first=first||x.id;firstC=firstC||cid}}});
-    if(rows.length){
-      await sbReq('bookings?id=in.('+rows.map(r=>r.id).join(',')+')',{method:'PATCH',body:JSON.stringify({imported:true}),headers:{Prefer:'return=minimal'}});
-      PR.render();
-    }
+    if(rows.length)PR.render();
     sbMsg=A_(`آخر مزامنة: ${d12(new Date())} — ${n} حجز جديد`,`Last sync: ${d12(new Date())} — ${n} new booking(s)`);
     if(n){renderClients();updateStats();BZ.bookingBanner(n,firstC,first)}
   }catch(e){sbMsg=A_('تعذّرت المزامنة: ','Sync failed: ')+String(e.message||e).slice(0,160)}
@@ -3862,10 +3860,11 @@ function syRefresh(){
     invoices=JSON.parse(localStorage.getItem('ss_invoices')||'[]');staffList=JSON.parse(localStorage.getItem('ss_staff')||'[]');
     workLog=JSON.parse(localStorage.getItem('ss_worklog')||'[]');clients=JSON.parse(localStorage.getItem('ss_clients')||'[]');
     const sv=JSON.parse(localStorage.getItem('ss_services')||'null');if(Array.isArray(sv)&&sv.length)SERVICES=sv;
-    PR.reload();BZ.reload();
+    PR.reload();BZ.reload();TK.reload();
+    dedupeAll();
   }catch(e){location.reload();return}
   const y=window.scrollY,pg=document.querySelector('.page.active'),cur=pg?pg.id.replace(/^page-/,''):'home';
-  try{TK.reload();renderPageContent(cur);if(cur!=='home')updateStats();}catch(e){console.error(e)}
+  try{renderPageContent(cur);if(cur!=='home')updateStats();}catch(e){console.error(e)}
   try{sbRender()}catch(e){}
   requestAnimationFrame(()=>window.scrollTo(0,y));
 }
@@ -3915,7 +3914,7 @@ async function syncPush(){
 }
 async function pushSchedule(){
   try{
-    await sbReq('staff_schedule?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'sched',value:{ts:Date.now(),team:staffList.filter(t=>t.on!==0&&t.on!==false).map(t=>t.name),sessions:PR.scheduleSnapshot(),tasks:Object.fromEntries(staffList.filter(t=>(t.tasks||[]).length).map(t=>[t.name,t.tasks]))},updated_at:new Date().toISOString()})});
+    await sbReq('staff_schedule?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:'sched',value:{ts:Date.now(),team:[...new Set(staffList.filter(t=>t.on!==0&&t.on!==false).map(t=>String(t.name||'').trim()).filter(Boolean))],sessions:PR.scheduleSnapshot(),tasks:Object.fromEntries(staffList.filter(t=>(t.tasks||[]).length).map(t=>[t.name,t.tasks]))},updated_at:new Date().toISOString()})});
   }catch(e){syncMsg+=' — '+A_('تعذّر تحديث صفحة الموظفين: ','Staff page update failed: ')+String(e.message||e).slice(0,100)}
 }
 // ── مسح كل البيانات والبدء من جديد (محليًا + سحابيًا) ──
@@ -3985,16 +3984,18 @@ window.addEventListener('focus',()=>syncPull());
 // سحب تلقائي كل 30 ثانية (من جهاز/متصفح آخر) لكن فقط وقت الخمول: لا كتابة جارية في حقل ولا تعديل خلال آخر 10 ثوانٍ، لأن السحب قد يعيد تحميل الصفحة
 setInterval(()=>{
   const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-  if(document.hidden||typing||Date.now()-lts()<10000)return;
+  if(document.hidden||typing||syncPushing||Date.now()-lts()<5000)return;
   syncPull();
-},30000);
+},15000);
+// العودة للتبويب/التطبيق (الجوال خصوصًا) ← جلب آخر التحديثات فورًا
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncPull();sbSync()}else if(svAuto()&&svDirty()){clearTimeout(syncTimer);syncPush()}});   // الخروج من التبويب ← رفع فوري لما لم يُرفع
 
 // ── 💾 زر الحفظ (الوضع اليدوي، الافتراضي) ──
 // كل تعديل يُحفظ فورًا في هذا المتصفح (لا يضيع بإعادة التحميل)، لكنه لا يُرفع للسحابة ولا يصل للأجهزة الأخرى إلا بالضغط على «💾 حفظ» (أو Ctrl/⌘+S).
 // وتحديثات الأجهزة الأخرى لا تغيّر الصفحة وحدها: يظهر «⬇ تحديث من جهاز آخر»، وإن كانت عندك تعديلات تُدمج معها عند الحفظ.
-// ss_autosave='1' يعيد الحفظ التلقائي القديم. ss_base_cidx = بصمة كل سجل في آخر نسخة محفوظة (بترتيب مفاتيح موحّد) لعدّ التغييرات.
+// (تحديث 2026-11-22: الحفظ والتحديث التلقائي عادا الافتراضي؛ ss_manualsave='1' يفعّل الوضع اليدوي أعلاه.) ss_base_cidx = بصمة كل سجل في آخر نسخة محفوظة (بترتيب مفاتيح موحّد) لعدّ التغييرات.
 var SV_FIRST=true,SV_REMOTE=false,SV_ERR=false,SV_BUSY=false,SV_FORCE=false,SV_T=0;
-function svAuto(){try{return localStorage.getItem('ss_autosave')==='1'}catch(e){return false}}
+function svAuto(){try{return localStorage.getItem('ss_manualsave')!=='1'}catch(e){return true}}   // الافتراضي: حفظ وتحديث تلقائي
 const svEmpty=v=>v==null||(Array.isArray(v)&&!v.length)||(SYobj(v)&&!Object.keys(v).length);   // null = [] = {} (لا تُعدّ تغييرًا)
 function svIdxOf(data){const o={};SYNC_KEYS.forEach(k=>{let v=null;try{v=JSON.parse(data[k]||'null')}catch(e){v=data[k]}syIndex(syCanonV(svEmpty(v)?null:v),k,o,0)});return o}
 function svHasIdx(){return !!localStorage.getItem('ss_base_cidx')}
@@ -4017,6 +4018,7 @@ function svUpdate(){
   let st,lb,tt;
   if(busy){st='busy';lb='⏳ '+A_('جارٍ الحفظ…','Saving…');tt=''}
   else if(n&&SV_ERR){st='err';lb='⚠ '+A_('لم يُحفظ — أعد المحاولة','Not saved — retry');tt=A_('تعذّر الاتصال بالسحابة. تعديلاتك محفوظة في هذا المتصفح.','Could not reach the cloud. Your edits are kept in this browser.')}
+  else if(n&&svAuto()){st='busy';lb='⏳ '+A_('جارٍ الحفظ…','Saving…');tt=A_('يُحفظ تلقائيًا خلال ثانيتين — اضغط للحفظ الآن','Auto-saving in 2 seconds — click to save now')}
   else if(n){st='dirty';lb='💾 '+(SV_REMOTE?A_('حفظ ودمج','Save & merge'):A_('حفظ','Save'))+` <b>${n}</b>`;tt=A_(`${n} تغيير لم يُحفظ في السحابة بعد`,`${n} change(s) not saved to the cloud yet`)+(SV_REMOTE?' — '+A_('وصلت أيضًا تحديثات من جهاز آخر وستُدمج معها','updates from another device will be merged in'):'')+' (Ctrl/⌘+S)'}
   else if(SV_REMOTE){st='remote';lb='⬇ '+A_('تحديث من جهاز آخر','Update from another device');tt=A_('توجد تغييرات محفوظة من جهاز آخر — اضغط لعرضها','Changes were saved on another device — click to load them')}
   else{st='ok';lb='✓ '+A_('محفوظ','Saved');tt=A_('كل التغييرات محفوظة في السحابة','All changes are saved to the cloud')}
@@ -4049,9 +4051,10 @@ async function svDiscard(){
 }
 function svMenu(){
   const m=document.getElementById('sv-menu'),n=svCount(),au=svAuto();
-  m.innerHTML=`<p>${au?A_('الحفظ التلقائي مفعّل: كل تعديل يُرفع للسحابة بعد ثانيتين.','Auto-save is on: every edit is uploaded after 2 seconds.'):A_('تعديلاتك تُحفظ في هذا المتصفح فورًا، ولا تُرفع للسحابة (ولا تصل للأجهزة الأخرى وصفحة الموظفين) إلا بالضغط على «💾 حفظ».','Edits are kept in this browser right away and only uploaded (to other devices and the staff page) when you press 💾 Save.')}</p>
+  m.innerHTML=`<p>${au?A_('الحفظ التلقائي مفعّل: كل تعديل يُرفع للسحابة خلال ثانيتين، وتحديثات أجهزتك الأخرى تظهر هنا وحدها (كل 15 ثانية وعند العودة للصفحة).','Auto-save is on: edits upload within 2 seconds and updates from your other devices appear here by themselves (every 15 s and when you come back).'):A_('تعديلاتك تُحفظ في هذا المتصفح فورًا، ولا تُرفع للسحابة (ولا تصل للأجهزة الأخرى وصفحة الموظفين) إلا بالضغط على «💾 حفظ».','Edits are kept in this browser right away and only uploaded (to other devices and the staff page) when you press 💾 Save.')}</p>
   <button type="button" role="menuitem" data-sv="discard" ${n?'':'disabled'}>↩ ${A_('إلغاء التغييرات غير المحفوظة','Discard unsaved changes')}${n?` (${n})`:''}</button>
   <button type="button" role="menuitem" data-sv="pull">⟳ ${A_('التحقق من تحديثات الأجهزة الأخرى','Check for updates from other devices')}</button>
+  <button type="button" role="menuitem" data-sv="dedupe">🧹 ${A_('البحث عن المكرر ودمجه','Find & merge duplicates')}</button>
   <button type="button" role="menuitemcheckbox" aria-checked="${au}" data-sv="auto"><span class="sv-sw${au?' on':''}" aria-hidden="true"></span> ${A_('الحفظ التلقائي','Auto-save')}</button>`;
 }
 function svClose(){const m=document.getElementById('sv-menu');if(m)m.hidden=true;const t=document.getElementById('sv-more');if(t)t.setAttribute('aria-expanded','false')}
@@ -4064,8 +4067,9 @@ function svClose(){const m=document.getElementById('sv-menu');if(m)m.hidden=true
   document.getElementById('sv-more').addEventListener('click',e=>{const m=document.getElementById('sv-menu'),o=m.hidden;svClose();if(o){svMenu();m.hidden=false;e.currentTarget.setAttribute('aria-expanded','true');const r=document.getElementById('sv-wrap').getBoundingClientRect(),W=m.offsetWidth,vw=document.documentElement.clientWidth,x=document.dir==='rtl'||document.documentElement.dir==='rtl'?r.right-W:r.left;m.style.left=Math.max(8,Math.min(x,vw-W-8))+'px';m.style.top=(r.bottom+6)+'px'}});
   document.getElementById('sv-menu').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;const a=b.dataset.sv;
     if(a==='discard')svDiscard();
+    else if(a==='dedupe'){svClose();dedupeRun(true)}
     else if(a==='pull'){svClose();syncPull().then(()=>{svUpdate();note(SV_REMOTE?A_('⬇ توجد تحديثات من جهاز آخر','⬇ Updates from another device are available'):A_('✓ لا توجد تحديثات جديدة','✓ No new updates'))})}
-    else if(a==='auto'){try{svAuto()?localStorage.removeItem('ss_autosave'):localStorage.setItem('ss_autosave','1')}catch(x){}svMenu();svUpdate();if(svAuto()&&svDirty())svSave();note(svAuto()?A_('الحفظ التلقائي مفعّل','Auto-save on'):A_('الحفظ اليدوي: اضغط «💾 حفظ» لرفع تعديلاتك','Manual save: press 💾 Save to upload your edits'))}
+    else if(a==='auto'){try{svAuto()?localStorage.setItem('ss_manualsave','1'):localStorage.removeItem('ss_manualsave')}catch(x){}svMenu();svUpdate();if(svAuto()&&svDirty())svSave();note(svAuto()?A_('الحفظ التلقائي مفعّل','Auto-save on'):A_('الحفظ اليدوي: اضغط «💾 حفظ» لرفع تعديلاتك','Manual save: press 💾 Save to upload your edits'))}
   });
   document.addEventListener('click',e=>{if(!e.target.closest('#sv-wrap'))svClose()});
   addEventListener('resize',svClose);
@@ -4532,9 +4536,10 @@ let EQ_SYNCING=false;
 function eqSync(){
   if(EQ_SYNCING)return false;EQ_SYNCING=true;
   const S=PR.data();let chS=false,chB=false;const claimed=new Set();
+  try{const E=ddEquip();chS=E.chS;chB=E.chB}catch(e){}   // نُسخ مكررة من أجهزة أخرى تُدمج أولًا
   B.equipment.forEach(it=>{
     let id=eqLink(it);
-    if(!id||claimed.has(id)||!S.equip.some(e=>e.id==id)){const ne={id:uid(),n:it.name,f:+it.fee||0};S.equip.push(ne);id=ne.id;chS=true}
+    if(!id||claimed.has(id)||!S.equip.some(e=>e.id==id)){const ne={id:'q'+String(it.id),n:it.name,f:+it.fee||0};if(S.equip.some(e=>e.id==ne.id))ne.id=uid();S.equip.push(ne);id=ne.id;chS=true}
     claimed.add(id);if(it.link!==id){it.link=id;chB=true}
     const pe=S.equip.find(e=>e.id==id);
     if(it.fee===undefined||it.fee===''){it.fee=+pe.f||0;chB=true}
@@ -4544,7 +4549,7 @@ function eqSync(){
     if(!!pe.off!==off){if(off)pe.off=true;else delete pe.off;chS=true}
   });
   S.equip.forEach(pe=>{if(claimed.has(pe.id)||pe.off)return;
-    B.equipment.push({id:uid(),name:pe.n,cat:eqGuessCat(pe.n),serial:'',date:'',price:0,status:'active',link:pe.id,fee:+pe.f||0,ses:true,notes:''});chB=true});
+    B.equipment.push({id:'eqi_'+pe.id,name:pe.n,cat:eqGuessCat(pe.n),serial:'',date:'',price:0,status:'active',link:pe.id,fee:+pe.f||0,ses:true,notes:''});chB=true});
   if(chS)PR.persist();if(chB)persist();
   EQ_SYNCING=false;return chS||chB;
 }
@@ -5161,14 +5166,13 @@ const dropRow=t=>(typeof sbAuth!=='undefined'&&sbAuth&&t)?sbReq('client_portal?t
 function portalDrop(c){if(c&&c.portal&&c.portal.token){dropRow(c.portal.token);delete PSENT[c.portal.token]}}
 async function pullPortal(){
   if(typeof sbAuth==='undefined'||!sbAuth||!sbCfg().key)return;
-  let acts;try{acts=await (await sbReq('portal_actions?imported=eq.false&select=id,token,kind,ref,note,created_at&order=id.asc')).json()}catch(e){return}
+  let acts;try{acts=await (await sbReq('portal_actions?imported=eq.false&select=id,token,kind,ref,note,created_at&order=id.asc',{method:'PATCH',body:JSON.stringify({imported:true}),headers:{Prefer:'return=representation'}})).json()}catch(e){return}
   if(!Array.isArray(acts)||!acts.length)return;
   let n=0,last=null;
   let pvN=0;
   acts.forEach(a=>{if(a.kind==='preview_seen'||a.kind==='story_shared'){const s=PR.data().sessions.find(x=>x.id===a.ref);if(s){s[a.kind==='preview_seen'?'pvSeen':'pvShared']=a.created_at;pvN++}return}
     const q=B.quotes.find(x=>x.id===a.ref);if(!q||q.clientAction)return;
     q.status=a.kind==='approve_quote'?'approved':'rejected';q.clientAction={kind:a.kind,at:a.created_at,note:a.note||''};n++;last=q});
-  try{await sbReq('portal_actions?id=in.('+acts.map(a=>+a.id).join(',')+')',{method:'PATCH',body:JSON.stringify({imported:true}),headers:{Prefer:'return=minimal'}})}catch(e){}
   if(pvN){PR.persist();if(onHub())renderHub()}
   if(!n)return;
   persist();renderHome();if(G('page-quotes').classList.contains('active'))renderQuotes();
@@ -6479,6 +6483,117 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-tk-recover]'))r
 function reload(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};D.tasks=Array.isArray(o.tasks)?o.tasks:[];D.types=Array.isArray(o.types)?o.types:[];D.del=Array.isArray(o.del)?o.del:[];D.days=o.days&&typeof o.days==='object'&&!Array.isArray(o.days)?o.days:{};if(o.dsImp)D.dsImp=1}catch(e){}render()}
 return{render,renderHome,reload,lost:lostTasks,data:()=>D};
 })();
+// ══ 🧹 دمج المكرر تلقائيًا (موظفون/عملاء/جلسات/فواتير/معدات) ══
+// كان التكرار يأتي من: (1) eqSync يستورد المعدات بمعرّفات عشوائية في كل جهاز فيتضاعف عند الدمج؛ (2) استيراد نفس الحجز في جهازين بنفس اللحظة؛
+// (3) إضافة نفس الموظف/العميل يدويًا من جهازين. الدمج حتمي (نفس النتيجة في كل جهاز) ويُعيد ربط كل المراجع قبل حذف النسخة الزائدة.
+const ddN=s=>String(s==null?'':s).replace(/[ً-ٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+const ddP8=p=>String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(-8);
+const ddE=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+const ddScore=o=>Object.keys(o).filter(k=>!ddE(o[k])).length;
+const ddFill=(a,b)=>Object.keys(b).forEach(k=>{if(ddE(a[k])&&!ddE(b[k]))a[k]=b[k]});
+const ddSame=(a,b)=>a!=null&&a!==''&&b!=null&&b!==''&&String(a)===String(b);
+function ddGroups(arr,keyFn){const m=new Map();arr.forEach(x=>{const k=x&&keyFn(x);if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m.values()].filter(g=>g.length>1)}
+const ddPick=(g,pref)=>g.slice().sort((a,b)=>(pref(b)-pref(a))||String(a.id).localeCompare(String(b.id)))[0];
+function ddEquip(){
+  const S=PR.data(),B=BZ.bdata();let n=0,chS=false,chB=false;
+  const remapEq=(from,to)=>{S.sessions.forEach(s=>{if((s.eq||[]).some(x=>String(x)===String(from))){s.eq=[...new Set(s.eq.map(x=>String(x)===String(from)?to:x))];chS=true}})};
+  // أ) معدات صفحة المعدات: نفس الاسم + نفس الرقم التسلسلي = نفس القطعة
+  ddGroups(B.equipment,x=>ddN(x.name)+'|'+ddN(x.serial)).forEach(g=>{
+    const c=ddPick(g,x=>ddScore(x));
+    g.forEach(d=>{if(d===c)return;
+      if(d.link&&c.link&&String(d.link)!==String(c.link))remapEq(d.link,c.link);
+      ddFill(c,d);B.equipment.splice(B.equipment.indexOf(d),1);n++;chB=true;
+      if(d.link&&String(d.link)!==String(c.link)&&!B.equipment.some(x=>String(x.link)===String(d.link))){const i=S.equip.findIndex(e=>String(e.id)===String(d.link));if(i>=0){S.equip.splice(i,1);chS=true}}
+    });
+  });
+  // ب) معدات الجلسات اليتيمة بنفس الاسم والرسم (نُسخ أنشأها الخلل) — لا تُدمج إن استُخدمت معًا في جلسة واحدة (قطعتان حقيقيتان)
+  const linked=new Set(B.equipment.map(x=>String(x.link||'')));
+  ddGroups(S.equip,e=>ddN(e.n)+'|'+(+e.f||0)).forEach(g=>{
+    if(g.filter(e=>linked.has(String(e.id))).length>1)return;
+    const c=ddPick(g,e=>(linked.has(String(e.id))?2:0)+(e.off?0:1));
+    g.forEach(d=>{if(d===c)return;
+      if(S.sessions.some(s=>(s.eq||[]).some(x=>String(x)===String(c.id))&&(s.eq||[]).some(x=>String(x)===String(d.id))))return;
+      remapEq(d.id,c.id);if(!d.off)delete c.off;S.equip.splice(S.equip.indexOf(d),1);n++;chS=true;
+    });
+  });
+  return{n,chS,chB};
+}
+function dedupeAll(){
+  if(dedupeAll.busy)return 0;dedupeAll.busy=true;
+  try{
+  const S=PR.data(),B=BZ.bdata();let chS=false,chB=false,chG=false,chT=false;const R={staff:0,clients:0,sessions:0,invoices:0,equip:0};
+  let TD=null;try{TD=TK.data()}catch(e){}
+  // 1) الموظفون: نفس الاسم
+  ddGroups(staffList,m=>ddN(m.name)).forEach(g=>{
+    const c=ddPick(g,m=>(m.portal&&m.portal.token?2:0)+(m.on!==0&&m.on!==false?1:0));
+    g.forEach(d=>{if(d===c)return;
+      if(d.portal&&d.portal.token&&!(c.portal&&c.portal.token))c.portal=d.portal;
+      else if(d.portal&&d.portal.token&&d.portal.token!==c.portal.token){try{spDrop(d.portal.token)}catch(e){}}
+      if((c.tasks||[]).length||(d.tasks||[]).length)c.tasks=[...new Set([...(c.tasks||[]),...(d.tasks||[])])];
+      if((d.points||[]).length){const ids=new Set((c.points||[]).map(p=>String(p.id)));c.points=[...(c.points||[]),...d.points.filter(p=>!ids.has(String(p.id)))]}
+      ddFill(c,d);
+      S.sessions.forEach(s=>(s.lines||[]).forEach(l=>{if(ddSame(l.p,d.id)){l.p=c.id;chS=true}}));
+      S.roles.forEach(r=>{if(ddSame(r.p,d.id)){r.p=c.id;chS=true}});
+      Object.values(S.adv||{}).forEach(A=>{if(A&&Object.prototype.hasOwnProperty.call(A,d.id)){A[c.id]=(+A[c.id]||0)+(+A[d.id]||0);delete A[d.id];chS=true}});
+      staffList.splice(staffList.indexOf(d),1);R.staff++;chG=true;
+    });
+  });
+  // 2) العملاء
+  // (نفس الاسم وأرقام الهواتف متوافقة: نفس الرقم أو بدون رقم. إن اختلفت الأرقام فهم أشخاص مختلفون، ومن بلا رقم يُترك)
+  const cGroups=[];ddGroups(clients,c=>ddN(c.name)).forEach(g=>{const ph=new Set(g.map(c=>ddP8(c.phone)).filter(p=>p.length>=7));
+    if(ph.size<=1)cGroups.push(g);else ph.forEach(p=>{const sg=g.filter(c=>ddP8(c.phone)===p);if(sg.length>1)cGroups.push(sg)})});
+  cGroups.forEach(g=>{
+    const c=ddPick(g,x=>(x.portal&&x.portal.token?4:0)+(x.archived?0:2)+(x.src==='booking'?0:1));
+    g.forEach(d=>{if(d===c)return;
+      if(d.portal&&d.portal.token&&!(c.portal&&c.portal.token))c.portal=d.portal;
+      else if(d.portal&&d.portal.token){try{BZ.portalDrop(d)}catch(e){}}
+      ddFill(c,d);
+      invoices.forEach(i=>{if(ddSame(i._clientId,d.id)){i._clientId=c.id;i.client=c.name}});
+      S.sessions.forEach(s=>{if(ddSame(s.cid,d.id)){s.cid=String(c.id);chS=true}});
+      (B.quotes||[]).forEach(q=>{if(ddSame(q.clientId,d.id)){q.clientId=c.id;chB=true}});
+      if(TD)(TD.tasks||[]).forEach(t=>{if(ddSame(t.clientId,d.id)){t.clientId=c.id;t.updated=new Date().toISOString();chT=true}});
+      clients.splice(clients.indexOf(d),1);R.clients++;chG=true;
+    });
+  });
+  // 3) الجلسات: نفس الحجز (bk) استُورد مرتين
+  const sScore=s=>(s.lines||[]).length*10+(s.eq||[]).length*2+(s.cid?1:0)+ddScore(s)/100;
+  ddGroups(S.sessions,s=>s.bk?String(s.bk):'').forEach(g=>{
+    const c=ddPick(g,sScore);
+    g.forEach(d=>{if(d===c)return;
+      if(!(c.lines||[]).length&&(d.lines||[]).length)c.lines=d.lines;
+      c.eq=[...new Set([...(c.eq||[]),...(d.eq||[])])];
+      if((d.x||[]).length){const ids=new Set((c.x||[]).map(x=>String(x.id)));c.x=[...(c.x||[]),...d.x.filter(x=>!ids.has(String(x.id)))]}
+      ddFill(c,d);
+      invoices.forEach(i=>{if(ddSame(i.sessId,d.id)){i.sessId=c.id;chG=true}});
+      S.sessions.splice(S.sessions.indexOf(d),1);R.sessions++;chS=true;
+    });
+  });
+  // 4) فواتير الحجز المكررة لنفس الجلسة: تُحذف المسودات غير المدفوعة الزائدة فقط
+  ddGroups(invoices,i=>i.fromBooking&&i.sessId?String(i.sessId):'').forEach(g=>{
+    const s=S.sessions.find(x=>String(x.id)===String(g[0].sessId));
+    const c=ddPick(g,i=>(s&&ddSame(s.inv,i.id)?8:0)+(i.status!=='draft'?4:0)+((+i.paid||0)>0?2:0));
+    if(s&&!ddSame(s.inv,c.id)){s.inv=c.id;chS=true}
+    g.forEach(d=>{if(d===c||d.status!=='draft'||(+d.paid||0)>0||(d.payments||[]).length)return;invoices.splice(invoices.indexOf(d),1);R.invoices++;chG=true});
+  });
+  // 5) المعدات
+  const E=ddEquip();R.equip=E.n;chS=chS||E.chS;chB=chB||E.chB;
+  if(chS)PR.persist();
+  if(chB){try{localStorage.setItem('ss_biz',JSON.stringify(B))}catch(e){}syncTouch()}
+  if(chT){try{localStorage.setItem('ss_tasks',JSON.stringify(TD))}catch(e){}syncTouch()}
+  if(chG)save();
+  const tot=R.staff+R.clients+R.sessions+R.invoices+R.equip;
+  if(tot){dedupeAll.last=R;try{console.info('dedupe',R)}catch(e){}}
+  return tot;
+  }finally{dedupeAll.busy=false}
+}
+function ddMsg(R){const P=[];if(R.staff)P.push(A_(`${R.staff} موظف`,`${R.staff} staff`));if(R.clients)P.push(A_(`${R.clients} عميل`,`${R.clients} client(s)`));if(R.sessions)P.push(A_(`${R.sessions} جلسة`,`${R.sessions} session(s)`));if(R.invoices)P.push(A_(`${R.invoices} فاتورة`,`${R.invoices} invoice(s)`));if(R.equip)P.push(A_(`${R.equip} معدة`,`${R.equip} item(s) of equipment`));return P.join(A_('، ',', '))}
+function dedupeRun(manual){
+  let n=0;try{n=dedupeAll()}catch(e){console.error(e);if(manual)note(A_('تعذّر الفحص','Check failed'));return 0}
+  if(n){note('🧹 '+A_('تم دمج المكرر: ','Merged duplicates: ')+ddMsg(dedupeAll.last));try{const pg=document.querySelector('.page.active');renderPageContent(pg?pg.id.replace(/^page-/,''):'home')}catch(e){}}
+  else if(manual)note(A_('✓ لا يوجد تكرار','✓ No duplicates found'));
+  return n;
+}
+
 
 // ── INIT ─────────────────────────────────────────────
 document.getElementById('inv-date').value=new Date().toISOString().split('T')[0];
@@ -6486,6 +6601,7 @@ BZ.applyTheme();
 applyLang();
 // الرجوع لآخر قسم كان مفتوحًا في هذا التبويب (بعد التحديث)
 try{const lp=sessionStorage.getItem('ss_page');if(lp&&lp!=='home'&&document.querySelector(`.nav-links button[data-page="${lp}"]`))showPage(lp)}catch(e){}
+try{dedupeRun()}catch(e){}
 sbRender();sbSync();syncPull();
 </script>
 <!-- ═════════════ 🔍 البحث الشامل / Global search ═════════════ -->

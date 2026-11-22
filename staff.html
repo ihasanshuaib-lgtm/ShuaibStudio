@@ -389,7 +389,7 @@ const ini=n=>String(n||'?').trim().charAt(0)||'?';
 // ── من أنا؟ (اسم الحساب المطابق لاسم في فريق العمل) ──
 const norm=x=>String(x||'').trim().toLowerCase();
 function me(){if(!auth||!auth.name)return '';const all=allNames();return all.find(n=>norm(n)===norm(auth.name))||''}
-function allNames(){return [...new Set([...team,...sessions.flatMap(s=>s.ph||[])])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ar'))}
+function allNames(){return [...new Set([...team,...sessions.flatMap(s=>s.ph||[])].map(x=>String(x||'').replace(/\s+/g,' ').trim()))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ar'))}
 function curPh(){if(st.ph==null){if(!loaded)return '';st.ph=me()}return st.ph||''}
 const has=(s,n)=>(s.ph||[]).includes(n);
 const list=()=>{const p=curPh();return sessions.filter(s=>!p||has(s,p)).sort(byT)};
