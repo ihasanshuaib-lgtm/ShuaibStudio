@@ -1482,6 +1482,34 @@ html[data-theme="dark"] ::selection{background:#5a4a42;color:#fff}
 html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#3a322b}
 @media print{html[data-theme="dark"] body{background:#fff !important}}
 
+
+/* 💾 زر الحفظ في الشريط العلوي */
+#sv-wrap{position:relative;display:inline-flex;align-items:stretch}#sv-wrap[hidden]{display:none}
+.sv-btn,.sv-more{font:inherit;font-size:.8rem;font-weight:750;cursor:pointer;border:1px solid var(--border);background:var(--card-g,var(--surface));color:var(--muted);box-shadow:var(--lift-sm,none);transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
+.sv-btn{padding:.38rem .85rem;border-radius:20px 0 0 20px;border-inline-end:0;display:inline-flex;align-items:center;gap:.35rem}
+[dir="rtl"] .sv-btn{border-radius:0 20px 20px 0}
+.sv-more{padding:.38rem .5rem;border-radius:0 20px 20px 0;font-size:.7rem}
+[dir="rtl"] .sv-more{border-radius:20px 0 0 20px}
+.sv-btn b{min-width:1.3em;padding:0 .35em;border-radius:10px;background:rgba(255,255,255,.3);font-size:.72rem;text-align:center}
+.sv-btn[data-st="ok"]{color:#5f8a6c!important}
+.sv-btn[data-st="dirty"],.sv-btn[data-st="dirty"]+.sv-more{background:linear-gradient(145deg,#d3a94e,#bf9238)!important;color:#fff!important;border-color:rgba(255,255,255,.45)}
+.sv-btn[data-st="dirty"]{animation:svPulse 2.4s ease-in-out infinite}
+.sv-btn[data-st="err"],.sv-btn[data-st="err"]+.sv-more{background:#b86a63!important;color:#fff!important;border-color:#b86a63}
+.sv-btn[data-st="remote"],.sv-btn[data-st="remote"]+.sv-more{background:#4f86b8!important;color:#fff!important;border-color:#4f86b8}
+.sv-btn[data-st="busy"]{opacity:.75;cursor:wait}
+@keyframes svPulse{0%,100%{box-shadow:0 0 0 0 rgba(211,169,78,.55)}50%{box-shadow:0 0 0 6px rgba(211,169,78,0)}}
+@media (prefers-reduced-motion:reduce){.sv-btn[data-st="dirty"]{animation:none}}
+.sv-menu{position:fixed;top:0;left:0;z-index:400;width:min(300px,86vw);padding:.6rem;border-radius:14px;border:1px solid var(--border);background:var(--card,var(--surface));box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:.25rem}
+.sv-menu[hidden]{display:none}
+.sv-menu p{margin:0 0 .35rem;font-size:.76rem;line-height:1.6;color:var(--muted)}
+.sv-menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.5rem;padding:.55rem .6rem;border-radius:10px;font-size:.84rem;font-weight:650;color:var(--text);cursor:pointer}
+.sv-menu button:hover,.sv-menu button:focus-visible{background:rgba(128,128,128,.12)}
+.sv-menu button[disabled]{opacity:.45;cursor:default}
+.sv-sw{width:30px;height:17px;border-radius:9px;background:#bbb;position:relative;flex:0 0 auto;transition:background .2s}
+.sv-sw::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.sv-sw.on{background:#5f8a6c}.sv-sw.on::after{inset-inline-start:15px}
+html[data-theme="dark"] .sv-btn,html[data-theme="dark"] .sv-more{border-color:#3a322b}
+@media (orientation:landscape) and (max-height:540px){.sv-btn,.sv-more{padding:.3rem .55rem!important;font-size:.76rem!important}}
 </style>
 <script>
 // تنسيق الوقت 12 ساعة: "17:05" ← "5:05 PM" (يُترك أي نص آخر كما هو)
@@ -3690,6 +3718,7 @@ async function sbSync(manual){
   sbBusy=true;
   // لا نستورد الحجوزات قبل أول سحب من السحابة: استيراد حجز في متصفح فارغ كان يجعل بياناته المحلية «الأحدث» فتُرفع فوق بيانات السحابة وتمحوها
   if(!localStorage.getItem('ss_pulled')){await syncPull();if(!localStorage.getItem('ss_pulled')){sbBusy=false;return}}
+  const wasClean=!svDirty();   // الحجوزات/ردود البوابة المستوردة تُعلَّم «مستوردة» في السحابة، فتُحفظ فورًا ما دام لا توجد تعديلات يدوية معلّقة
   try{
     const rows=await (await sbReq('bookings?imported=eq.false&select=id,payload&order=created_at.asc')).json();
     let n=0,first=null,firstC=null;
@@ -3703,7 +3732,9 @@ async function sbSync(manual){
   }catch(e){sbMsg=A_('تعذّرت المزامنة: ','Sync failed: ')+String(e.message||e).slice(0,160)}
   await BZ.pullPortal();
   await BZ.pvCleanup();
-  sbBusy=false;sbRender();
+  sbBusy=false;
+  if(wasClean&&!svAuto()&&svDirty())await syncPush();
+  sbRender();
 }
 function gateRefresh(){
   document.documentElement.classList.toggle('locked',!sbAuth);
@@ -3712,7 +3743,7 @@ function gateRefresh(){
 }
 let gateMsg='';
 function sbRender(){
-  gateRefresh();
+  gateRefresh();svUpdate();
   const b=document.getElementById('sb-box');if(!b)return;
   const c=sbCfg(),inp='style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.55rem .75rem;color:var(--text);font-size:.88rem;min-width:180px"';
   let h=`<div class="card-title">${A_('الحساب السحابي: حفظ البيانات وحجوزات الزبائن','Cloud account: data backup & customer bookings')}</div>`;
@@ -3807,7 +3838,7 @@ function syMergeAll(loc,rem,B){
   return out;
 }
 const syBase=()=>+localStorage.getItem('ss_base')||0;
-function sySetBase(ts,data){try{localStorage.setItem('ss_base',String(ts));localStorage.setItem('ss_base_idx',JSON.stringify(syIdxOf(data)))}catch(e){}}
+function sySetBase(ts,data){try{localStorage.setItem('ss_base',String(ts));localStorage.setItem('ss_base_idx',JSON.stringify(syIdxOf(data)));localStorage.setItem('ss_base_cidx',JSON.stringify(svIdxOf(data)))}catch(e){}}
 function syBaseIdx(){try{return JSON.parse(localStorage.getItem('ss_base_idx')||'{}')||{}}catch(e){return{}}}
 // مقارنة بالمعنى لا بالنص: نفس البيانات بترتيب مفاتيح مختلف = متساوية (كان اختلاف الترتيب يجعل جهازين يرفعان ويعيدان التحميل بالتناوب كل 30 ثانية)
 const syCanonV=v=>Array.isArray(v)?v.map(syCanonV):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>(o[k]=syCanonV(v[k]),o),{}):v;
@@ -3857,7 +3888,9 @@ var wiping=false;
 function syncTouch(){
   if(wiping)return;
   try{localStorage.setItem('ss_ts',String(Date.now()))}catch(e){}
-  clearTimeout(syncTimer);syncTimer=setTimeout(syncPush,1500);
+  clearTimeout(syncTimer);
+  if(svAuto())syncTimer=setTimeout(syncPush,1500);   // الوضع اليدوي (الافتراضي): لا رفع حتى يُضغط «💾 حفظ»
+  svSoon();
 }
 function syncSnapshot(){const d={};SYNC_KEYS.forEach(k=>d[k]=localStorage.getItem(k));return d}
 async function syncPush(){
@@ -3874,9 +3907,10 @@ async function syncPush(){
       sySetBase(ts,snap);
       syncMsg=A_('☁ تم الحفظ سحابيًا ','☁ Saved to cloud ')+d12(new Date());
     }
+    SV_ERR=false;SV_REMOTE=false;
     await pushSchedule();
     await BZ.pushPortals();await pushStaffPortals();await BZ.pullSiteCfg();
-  }catch(e){syncMsg=A_('تعذّر الحفظ السحابي (البيانات محفوظة في هذا المتصفح): ','Cloud save failed (data is kept in this browser): ')+String(e.message||e).slice(0,140)}
+  }catch(e){SV_ERR=true;syncMsg=A_('تعذّر الحفظ السحابي (البيانات محفوظة في هذا المتصفح): ','Cloud save failed (data is kept in this browser): ')+String(e.message||e).slice(0,140)}
   syncPushing=false;sbRender();
 }
 async function pushSchedule(){
@@ -3924,7 +3958,10 @@ async function syncPull(){
     if(!r||!r.data){ if(SYNC_KEYS.some(k=>localStorage.getItem(k))) await syncPush(); return; }
     const base=syBase(),rts=+r.ts||0;
     const changed=base?rts!==base:rts!==lts();          // السحابة تغيّرت منذ آخر مزامنة لهذا الجهاز
-    const dirty=base?lts()>base:lts()>rts;              // هنا تعديلات لم تُرفع
+    const dirty=svHasIdx()?svCount()>0:(base?lts()>base:lts()>rts);   // هنا تعديلات لم تُرفع (بالمحتوى إن أمكن)
+    const first=SV_FIRST;SV_FIRST=false;SV_REMOTE=false;
+    // الوضع اليدوي: لا شيء يتغيّر في الصفحة وحده. تحديثات الأجهزة الأخرى تنتظر زر «⬇ تحديث» (أو تُدمج عند «💾 حفظ»)؛ تُطبَّق تلقائيًا فقط عند فتح الصفحة
+    if(changed&&!svAuto()&&(dirty||(!first&&!SV_FORCE))){ SV_REMOTE=true;svUpdate();return; }
     if(changed&&dirty){ await syConflict(r); }          // الطرفان تغيّرا ← دمج آمن (لا يضيع شيء)
     else if(changed){
       try{localStorage.setItem('ss_backup_before_sync',JSON.stringify(syncSnapshot()))}catch(e){}
@@ -3938,9 +3975,10 @@ async function syncPull(){
       localStorage.setItem('ss_ts',String(keep?Date.now():rts));   // إن بقي عندنا ما ليس في السحابة يُرفع
       syncMsg=A_('☁ وصلت تحديثات من جهاز آخر ','☁ Updates from another device ')+d12(new Date());
       syRefresh();
-      if(keep){clearTimeout(syncTimer);syncTimer=setTimeout(syncPush,1500)}
-    }else if(dirty){ await syncPush(); }
-    else{if(!base)sySetBase(rts,syncSnapshot());syncMsg=A_('☁ البيانات متزامنة ','☁ In sync ')+d12(new Date());await pushSchedule();await BZ.pushPortals();await pushStaffPortals();await BZ.pullSiteCfg();sbRender()}
+      if(keep&&svAuto()){clearTimeout(syncTimer);syncTimer=setTimeout(syncPush,1500)}
+      svUpdate();
+    }else if(dirty){ if(svAuto())await syncPush();else svUpdate(); }
+    else{if(!base||!localStorage.getItem('ss_base_cidx'))sySetBase(rts,syncSnapshot());syncMsg=A_('☁ البيانات متزامنة ','☁ In sync ')+d12(new Date());await pushSchedule();await BZ.pushPortals();await pushStaffPortals();await BZ.pullSiteCfg();sbRender()}
   }catch(e){syncMsg=A_('تعذّرت المزامنة السحابية: ','Cloud sync failed: ')+String(e.message||e).slice(0,140);sbRender()}
 }
 window.addEventListener('focus',()=>syncPull());
@@ -3950,6 +3988,94 @@ setInterval(()=>{
   if(document.hidden||typing||Date.now()-lts()<10000)return;
   syncPull();
 },30000);
+
+// ── 💾 زر الحفظ (الوضع اليدوي، الافتراضي) ──
+// كل تعديل يُحفظ فورًا في هذا المتصفح (لا يضيع بإعادة التحميل)، لكنه لا يُرفع للسحابة ولا يصل للأجهزة الأخرى إلا بالضغط على «💾 حفظ» (أو Ctrl/⌘+S).
+// وتحديثات الأجهزة الأخرى لا تغيّر الصفحة وحدها: يظهر «⬇ تحديث من جهاز آخر»، وإن كانت عندك تعديلات تُدمج معها عند الحفظ.
+// ss_autosave='1' يعيد الحفظ التلقائي القديم. ss_base_cidx = بصمة كل سجل في آخر نسخة محفوظة (بترتيب مفاتيح موحّد) لعدّ التغييرات.
+var SV_FIRST=true,SV_REMOTE=false,SV_ERR=false,SV_BUSY=false,SV_FORCE=false,SV_T=0;
+function svAuto(){try{return localStorage.getItem('ss_autosave')==='1'}catch(e){return false}}
+const svEmpty=v=>v==null||(Array.isArray(v)&&!v.length)||(SYobj(v)&&!Object.keys(v).length);   // null = [] = {} (لا تُعدّ تغييرًا)
+function svIdxOf(data){const o={};SYNC_KEYS.forEach(k=>{let v=null;try{v=JSON.parse(data[k]||'null')}catch(e){v=data[k]}syIndex(syCanonV(svEmpty(v)?null:v),k,o,0)});return o}
+function svHasIdx(){return !!localStorage.getItem('ss_base_cidx')}
+function svCount(){
+  let B;try{B=JSON.parse(localStorage.getItem('ss_base_cidx')||'null')}catch(e){B=null}
+  if(!B)return syBase()&&lts()>syBase()?1:0;
+  const C=svIdxOf(syncSnapshot()),M=x=>x==='[R]'||x==='{O}',ch=new Set();
+  new Set([...Object.keys(B),...Object.keys(C)]).forEach(k=>{const a=B[k],b=C[k];if(a!==b&&!(M(a)&&M(b)))ch.add(k)});
+  // قائمة/قسم جديد بالكامل = تغيير واحد (لا يُعدّ كل عنصر بداخله)
+  const up=k=>{const r=[];for(let i=0;i<k.length;i++)if(k[i]==='.'||k[i]==='#')r.push(k.slice(0,i));return r};
+  let n=0;ch.forEach(k=>{if(!up(k).some(x=>ch.has(x)))n++});
+  return n;
+}
+function svDirty(){try{return svCount()>0}catch(e){return false}}
+function svSoon(){clearTimeout(SV_T);SV_T=setTimeout(svUpdate,350)}
+function svUpdate(){
+  const w=document.getElementById('sv-wrap');if(!w)return;
+  const on=typeof sbAuth!=='undefined'&&sbAuth&&sbCfg().key;w.hidden=!on;if(!on)return;
+  const b=document.getElementById('sv-btn'),n=svCount(),busy=SV_BUSY||syncPushing;
+  let st,lb,tt;
+  if(busy){st='busy';lb='⏳ '+A_('جارٍ الحفظ…','Saving…');tt=''}
+  else if(n&&SV_ERR){st='err';lb='⚠ '+A_('لم يُحفظ — أعد المحاولة','Not saved — retry');tt=A_('تعذّر الاتصال بالسحابة. تعديلاتك محفوظة في هذا المتصفح.','Could not reach the cloud. Your edits are kept in this browser.')}
+  else if(n){st='dirty';lb='💾 '+(SV_REMOTE?A_('حفظ ودمج','Save & merge'):A_('حفظ','Save'))+` <b>${n}</b>`;tt=A_(`${n} تغيير لم يُحفظ في السحابة بعد`,`${n} change(s) not saved to the cloud yet`)+(SV_REMOTE?' — '+A_('وصلت أيضًا تحديثات من جهاز آخر وستُدمج معها','updates from another device will be merged in'):'')+' (Ctrl/⌘+S)'}
+  else if(SV_REMOTE){st='remote';lb='⬇ '+A_('تحديث من جهاز آخر','Update from another device');tt=A_('توجد تغييرات محفوظة من جهاز آخر — اضغط لعرضها','Changes were saved on another device — click to load them')}
+  else{st='ok';lb='✓ '+A_('محفوظ','Saved');tt=A_('كل التغييرات محفوظة في السحابة','All changes are saved to the cloud')}
+  const key=st+n+lang+SV_REMOTE;if(b.dataset.k!==key){b.dataset.k=key;b.dataset.st=st;b.dataset.n=n;b.innerHTML=lb;b.title=tt;b.setAttribute('aria-label',b.textContent+(tt?' — '+tt:''));b.disabled=busy}
+  const m=document.getElementById('sv-menu');if(m&&!m.hidden)svMenu();
+}
+async function svSave(){
+  if(SV_BUSY||syncPushing)return;
+  SV_BUSY=true;svUpdate();clearTimeout(syncTimer);
+  try{if(!localStorage.getItem('ss_pulled'))await syncPull();SV_BUSY=false;await syncPush()}finally{SV_BUSY=false}
+  svUpdate();
+  note(SV_ERR?A_('⚠ تعذّر الحفظ في السحابة — تعديلاتك باقية في هذا المتصفح، حاول مرة أخرى','⚠ Cloud save failed — your edits stay in this browser, try again'):A_('✓ تم حفظ كل التغييرات','✓ All changes saved'));
+}
+async function svApplyRemote(){
+  SV_FORCE=true;try{await syncPull()}finally{SV_FORCE=false}
+  svUpdate();note(A_('✓ تم تحميل آخر نسخة محفوظة','✓ Loaded the latest saved version'));
+}
+async function svDiscard(){
+  const n=svCount();if(!n)return;
+  if(!confirm(A_(`إلغاء ${n} تغيير لم يُحفظ والرجوع لآخر نسخة محفوظة في السحابة؟\n(تُحفظ نسخة من الحالية في «🛟 البحث عن بيانات مفقودة» احتياطًا)`,`Discard ${n} unsaved change(s) and go back to the last saved cloud version?`)))return;
+  try{
+    const rows=await (await sbReq('app_state?key=eq.pay&select=value')).json(),r=rows[0]&&rows[0].value;
+    if(!r||!r.data){note(A_('لا توجد نسخة محفوظة في السحابة بعد','No saved cloud version yet'));return}
+    try{localStorage.setItem('ss_backup_before_sync',JSON.stringify(syncSnapshot()))}catch(e){}
+    SYNC_KEYS.forEach(k=>{if(!(k in r.data))return;r.data[k]==null?localStorage.removeItem(k):localStorage.setItem(k,r.data[k])});
+    const rts=+r.ts||Date.now();localStorage.setItem('ss_ts',String(rts));sySetBase(rts,syncSnapshot());
+    SV_REMOTE=false;SV_ERR=false;svClose();syRefresh();svUpdate();
+    note(A_('↩ تم الرجوع لآخر نسخة محفوظة','↩ Reverted to the last saved version'));
+  }catch(e){note(A_('تعذّر الاتصال بالسحابة','Could not reach the cloud'))}
+}
+function svMenu(){
+  const m=document.getElementById('sv-menu'),n=svCount(),au=svAuto();
+  m.innerHTML=`<p>${au?A_('الحفظ التلقائي مفعّل: كل تعديل يُرفع للسحابة بعد ثانيتين.','Auto-save is on: every edit is uploaded after 2 seconds.'):A_('تعديلاتك تُحفظ في هذا المتصفح فورًا، ولا تُرفع للسحابة (ولا تصل للأجهزة الأخرى وصفحة الموظفين) إلا بالضغط على «💾 حفظ».','Edits are kept in this browser right away and only uploaded (to other devices and the staff page) when you press 💾 Save.')}</p>
+  <button type="button" role="menuitem" data-sv="discard" ${n?'':'disabled'}>↩ ${A_('إلغاء التغييرات غير المحفوظة','Discard unsaved changes')}${n?` (${n})`:''}</button>
+  <button type="button" role="menuitem" data-sv="pull">⟳ ${A_('التحقق من تحديثات الأجهزة الأخرى','Check for updates from other devices')}</button>
+  <button type="button" role="menuitemcheckbox" aria-checked="${au}" data-sv="auto"><span class="sv-sw${au?' on':''}" aria-hidden="true"></span> ${A_('الحفظ التلقائي','Auto-save')}</button>`;
+}
+function svClose(){const m=document.getElementById('sv-menu');if(m)m.hidden=true;const t=document.getElementById('sv-more');if(t)t.setAttribute('aria-expanded','false')}
+(function(){
+  const box=document.getElementById('theme-btn').parentNode,w=document.createElement('div');
+  w.id='sv-wrap';w.hidden=true;
+  w.innerHTML='<button type="button" id="sv-btn" class="sv-btn"></button><button type="button" id="sv-more" class="sv-more" aria-haspopup="menu" aria-expanded="false" aria-label="⋯">▾</button><div id="sv-menu" class="sv-menu" role="menu" hidden></div>';
+  box.insertBefore(w,document.getElementById('theme-btn'));
+  document.getElementById('sv-btn').addEventListener('click',()=>{const st=document.getElementById('sv-btn').dataset.st;if(st==='remote')svApplyRemote();else if(st==='ok'){syncPull().then(()=>{svUpdate();if(!SV_REMOTE)note(A_('✓ كل شيء محفوظ ومحدّث','✓ Everything is saved and up to date'))})}else svSave()});
+  document.getElementById('sv-more').addEventListener('click',e=>{const m=document.getElementById('sv-menu'),o=m.hidden;svClose();if(o){svMenu();m.hidden=false;e.currentTarget.setAttribute('aria-expanded','true');const r=document.getElementById('sv-wrap').getBoundingClientRect(),W=m.offsetWidth,vw=document.documentElement.clientWidth,x=document.dir==='rtl'||document.documentElement.dir==='rtl'?r.right-W:r.left;m.style.left=Math.max(8,Math.min(x,vw-W-8))+'px';m.style.top=(r.bottom+6)+'px'}});
+  document.getElementById('sv-menu').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;const a=b.dataset.sv;
+    if(a==='discard')svDiscard();
+    else if(a==='pull'){svClose();syncPull().then(()=>{svUpdate();note(SV_REMOTE?A_('⬇ توجد تحديثات من جهاز آخر','⬇ Updates from another device are available'):A_('✓ لا توجد تحديثات جديدة','✓ No new updates'))})}
+    else if(a==='auto'){try{svAuto()?localStorage.removeItem('ss_autosave'):localStorage.setItem('ss_autosave','1')}catch(x){}svMenu();svUpdate();if(svAuto()&&svDirty())svSave();note(svAuto()?A_('الحفظ التلقائي مفعّل','Auto-save on'):A_('الحفظ اليدوي: اضغط «💾 حفظ» لرفع تعديلاتك','Manual save: press 💾 Save to upload your edits'))}
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('#sv-wrap'))svClose()});
+  addEventListener('resize',svClose);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')svClose();
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='s'||e.key==='S'||e.code==='KeyS')){e.preventDefault();const a=document.activeElement;if(a&&a.blur&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(svSave,30)}
+  });
+  window.addEventListener('beforeunload',e=>{if(!svAuto()&&typeof sbAuth!=='undefined'&&sbAuth&&svDirty()){e.preventDefault();e.returnValue=''}});
+  svUpdate();
+})();
 
 // ── FILTER EVENTS (chips, search, selects, reset) ────
 document.addEventListener('click',e=>{
