@@ -1562,6 +1562,7 @@ html.locked body>*:not(#gate){display:none !important}
       <button data-page="equipment" onclick="BZ.clearRet();showPage('equipment')">Equipment</button>
       <button data-page="reports" onclick="BZ.clearRet();showPage('reports')">Reports</button>
       <button data-page="settings" onclick="BZ.clearRet();showPage('settings')">Settings</button>
+      <button data-page="develop" onclick="location.href='develop.html'">Development</button>
     </div>
     <button class="lang-btn" onclick="BZ.toggleTheme()" id="theme-btn" aria-label="Theme">🌙</button>
     <button class="lang-btn" onclick="toggleLang()" id="lang-btn">عربي</button>
@@ -1844,7 +1845,7 @@ function save(){
 const T = {
   en:{
     logo:'Shuaib Studio',
-    nav:['Dashboard','Bookings','Invoices','Quotations','Clients','Tasks','Team','Photo Sessions','Expenses','Equipment','Reports','Settings'],
+    nav:['Dashboard','Bookings','Invoices','Quotations','Clients','Tasks','Team','Photo Sessions','Expenses','Equipment','Reports','Settings','🌱 Development'],
     langBtn:'عربي',
     heroTag:'Photography & Videography Studio',
     heroTitle:'We Capture <em>Moments</em><br>That Last Forever',
@@ -1878,7 +1879,7 @@ const T = {
   },
   ar:{
     logo:'شعيب استوديو',
-    nav:['لوحة التحكم','الحجوزات','الفواتير','عروض الأسعار','العملاء','المهام','فريق العمل','جلسات التصوير','المصروفات','المعدات','التقارير','الإعدادات'],
+    nav:['لوحة التحكم','الحجوزات','الفواتير','عروض الأسعار','العملاء','المهام','فريق العمل','جلسات التصوير','المصروفات','المعدات','التقارير','الإعدادات','🌱 تطوير'],
     langBtn:'English',
     heroTag:'استوديو تصوير واستوديو فيديوغرافي',
     heroTitle:'نحن نلتقط <em>اللحظات</em><br>التي تدوم للأبد',
@@ -3789,7 +3790,7 @@ function mergeTasksJSON(a,b){
   const DYm={};[B.days,A.days].forEach(src=>Object.keys(src).forEach(k=>{const x=src[k];if(x&&typeof x==='object'&&(!DYm[k]||(+x.u||0)>=(+DYm[k].u||0)))DYm[k]=x}));   // سجل الأيام (ملاحظة/ختم): الأحدث لكل يوم
   return JSON.stringify(Object.assign(base,{tasks,types:[...TYm.values()],del,days:DYm}));
 }
-const SYNC_KEYS=['ss_invoices','ss_staff','ss_worklog','ss_clients','ss_payroll','ss_services','ss_biz','ss_tasks'];
+const SYNC_KEYS=['ss_invoices','ss_staff','ss_worklog','ss_clients','ss_payroll','ss_services','ss_biz','ss_tasks','ss_dev'];   // ss_dev = صفحة «تطوير» (develop.html)
 // ── دمج ثلاثي آمن لكل البيانات (بدل «آخر لقطة تمسح الكل») ──
 // ss_base = وقت نسخة السحابة التي رآها هذا الجهاز آخر مرة، ss_base_idx = بصمة كل سجل فيها (بالمعرّف).
 // عند التعارض (السحابة تغيّرت من جهاز آخر وهذا الجهاز فيه تعديلات لم تُرفع): يُدمج سجلًا سجلًا —

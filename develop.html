@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تطوير — Shuaib Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var _t=localStorage.getItem('ss_theme');if(_t==='dark'||(!_t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<style>
+/* ═════════════ الألوان والأساسيات ═════════════ */
+*{box-sizing:border-box}
+:root{--bg:#f3efe9;--bg2:#ebe5dc;--card:#fffdf9;--card2:#f7f3ed;--line:#e4dccf;--text:#2a2420;--muted:#776e65;--acc:#5f8a6c;--acc-t:#fff;--gold:#b08636;--bad:#b4524a;--warn:#b7791f;--info:#4677aa;
+  --sh:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.07);--r:16px;color-scheme:light}
+[data-theme="dark"]{--bg:#14110e;--bg2:#1d1914;--card:#211c17;--card2:#2a241e;--line:#3a3129;--text:#f1ebe3;--muted:#a89d90;--acc:#82b192;--acc-t:#10130f;--gold:#d6b064;--bad:#e07d74;--warn:#e2a650;--info:#7eaad8;
+  --sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.65 'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.35}
+small{color:var(--muted)}
+.mut{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ═════════════ الرأس والتبويبات ═════════════ */
+.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px}
+.back{font-size:.82rem;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .75rem;white-space:nowrap}
+.back:hover{color:var(--text)}
+.ttl{flex:1;min-width:0}
+.ttl h1{font-size:1.25rem}
+.ttl small{display:block;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:6px}
+.ib{width:38px;height:38px;display:inline-grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1rem}
+.ib:hover{border-color:var(--acc)}
+.tabs{max-width:1240px;margin:0 auto;padding:8px 16px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid transparent;background:none;border-radius:999px;padding:.42rem .9rem;cursor:pointer;color:var(--muted);font-weight:600;font-size:.88rem;white-space:nowrap}
+.tab:hover{color:var(--text);background:var(--card)}
+.tab[aria-selected="true"]{background:var(--acc);color:var(--acc-t)}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+
+/* ═════════════ مكونات عامة ═════════════ */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span2{grid-column:span 2}
+@media(max-width:960px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;min-width:0}
+.card>h3,.ch{display:flex;align-items:center;gap:8px;font-size:1rem;margin-bottom:12px}
+.ch .sp,.row .sp{flex:1}
+.sec-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.sec-h h2{font-size:1.25rem}
+.sec-h p{margin:0;color:var(--muted);font-size:.86rem;flex-basis:100%}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .l{font-size:.8rem;color:var(--muted);font-weight:600}
+.kpi .v{font-size:1.55rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .s{font-size:.76rem;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:.48rem .9rem;font-weight:600;font-size:.88rem;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--acc)}
+.btn.p{background:var(--acc);color:var(--acc-t);border-color:transparent}
+.btn.p:hover{filter:brightness(1.06)}
+.btn.g{background:transparent}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:.28rem .62rem;font-size:.8rem;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;background:var(--bg2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:.32rem .8rem;cursor:pointer;font-weight:600;font-size:.84rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:var(--sh)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.22rem .7rem;font-size:.8rem;cursor:pointer;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.dtag{--c:var(--muted);display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:999px;padding:.08rem .55rem;white-space:nowrap}
+.tag{font-size:.74rem;color:var(--muted);background:var(--bg2);border-radius:6px;padding:.05rem .45rem}
+.badge{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;border-radius:999px;padding:.05rem .5rem;white-space:nowrap}
+.b-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.b-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.b-ok{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.b-info{color:var(--info);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.bar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;min-width:40px}
+.bar>i{display:block;height:100%;background:var(--c,var(--acc));border-radius:inherit;transition:width .3s}
+.bar.lg{height:12px}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:.88rem;border:1px dashed var(--line);border-radius:12px}
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;min-width:0}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:0;border-color:var(--acc)}
+input.in{width:90px;padding:.28rem .45rem;text-align:center}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);min-width:0}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block;overflow-wrap:anywhere}
+.li .tx small{display:block}
+.clk{cursor:pointer}
+.clk:hover{border-color:var(--acc)}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:var(--c,var(--muted))}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);background:var(--card);display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:.8rem;color:var(--acc-t);padding:0}
+.chk.on{background:var(--acc);border-color:var(--acc)}
+.done-t{text-decoration:line-through;color:var(--muted)}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 6px;border-radius:6px}
+.x:hover{color:var(--bad);background:var(--bg2)}
+.note{font-size:.82rem;color:var(--muted);background:var(--bg2);border-radius:10px;padding:8px 12px}
+.hr{height:1px;background:var(--line);margin:12px 0}
+
+/* ═════════════ لوحة التحكم ═════════════ */
+.ring{--v:0;--c:var(--acc);width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--bg2) 0);display:grid;place-items:center;flex:0 0 auto}
+.ring>div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{font-size:2rem;line-height:1}
+.ring.sm{width:62px;height:62px}.ring.sm>div{width:48px;height:48px}.ring.sm b{font-size:1rem}
+.health{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dbars{flex:1;min-width:200px;display:flex;flex-direction:column;gap:9px}
+.dbar{display:grid;grid-template-columns:110px 1fr 42px;gap:8px;align-items:center;font-size:.84rem;cursor:pointer;border-radius:8px}
+.dbar:hover{color:var(--acc)}
+.prio{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.prio .rk{width:30px;height:30px;border-radius:10px;background:var(--acc);color:var(--acc-t);display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+.alert{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:11px;font-size:.86rem;cursor:pointer;border:1px solid transparent}
+.alert.bad{background:color-mix(in srgb,var(--bad) 10%,transparent);border-color:color-mix(in srgb,var(--bad) 25%,transparent)}
+.alert.warn{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.alert.info{background:color-mix(in srgb,var(--info) 9%,transparent);border-color:color-mix(in srgb,var(--info) 22%,transparent)}
+.alert:hover{filter:brightness(.97)}
+
+/* ═════════════ الأفكار ═════════════ */
+.qc{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--sh);margin-bottom:14px}
+.qc input{flex:1 1 260px;font-size:1rem;background:transparent;border:0;padding:.5rem .4rem}
+.qc input:focus{outline:none}
+.qc select{width:auto}
+.tools-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools-bar input[type=search]{flex:1 1 200px;width:auto}
+.tools-bar select{width:auto}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.idea{display:flex;flex-direction:column;gap:8px}
+.idea .ih{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.idea h3{font-size:1.02rem}
+.idea p{margin:0;font-size:.85rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.im{display:flex;gap:10px;flex-wrap:wrap;font-size:.82rem}
+.lv{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted)}
+.lv span{display:inline-flex;align-items:center;gap:4px}
+.pips{display:inline-flex;gap:2px}.pips i{width:7px;height:7px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--c,var(--acc))}
+.ia{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.score{margin-inline-start:auto;font-weight:700;font-size:.8rem;border-radius:999px;padding:.08rem .55rem;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.idea.arch{opacity:.6}
+
+/* ═════════════ المستشار ═════════════ */
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))}
+.hero h2{font-size:1.15rem;margin-bottom:6px}
+.formula{direction:ltr;text-align:center;font-weight:600;font-size:.92rem;background:var(--bg2);border-radius:10px;padding:10px;unicode-bidi:isolate}
+.rk-row{display:grid;grid-template-columns:34px minmax(0,1fr) 150px;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.rk-row .n{font-weight:700;font-size:1.05rem;color:var(--muted);text-align:center}
+.why{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem}
+.why .p{color:var(--acc)}.why .m{color:var(--bad)}
+.rk-side{display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:.8rem}
+@media(max-width:620px){.rk-row{grid-template-columns:28px minmax(0,1fr)}.rk-side{grid-column:1/-1}}
+
+/* ═════════════ المشاريع ═════════════ */
+.kb{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.kc{background:var(--bg2);border-radius:14px;padding:10px;min-height:200px;display:flex;flex-direction:column;gap:8px;transition:outline-color .15s;outline:2px dashed transparent}
+.kc.over{outline-color:var(--acc)}
+.kc h4{display:flex;align-items:center;gap:6px;font-size:.88rem;padding:2px 4px}
+.kc h4 small{margin-inline-start:auto;background:var(--card);border-radius:999px;padding:0 .5rem;font-weight:700}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:grab;display:flex;flex-direction:column;gap:6px;font-size:.84rem}
+.pc:hover{border-color:var(--acc)}
+.pc.drag{opacity:.4}
+.pc b{font-size:.92rem}
+.pc .pm{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.76rem;flex-wrap:wrap}
+.pc select{display:none;padding:.2rem .4rem;font-size:.78rem}
+@media(hover:none){.pc select{display:block}.pc{cursor:pointer}}
+.tl{overflow-x:auto}
+.tl-in{min-width:820px}
+.tl-h,.tl-r{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center}
+.tl-h{font-size:.74rem;color:var(--muted);font-weight:700;margin-bottom:6px}
+.tl-m{display:grid;grid-template-columns:repeat(12,1fr)}
+.tl-m span{text-align:center;border-inline-start:1px solid var(--line)}
+.tl-r{padding:6px 0;border-top:1px solid var(--line)}
+.tl-r .nm{font-size:.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.tl-track{position:relative;height:28px;background:repeating-linear-gradient(to left,transparent 0 calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px) calc(100%/12));border-radius:8px}
+.tl-bar{position:absolute;top:4px;height:20px;border-radius:7px;background:var(--c);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:pointer;min-width:8px}
+.tl-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:rgba(255,255,255,.28)}
+.tl-bar span{position:relative}
+.tl-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad);border-radius:2px}
+table.t{width:100%;border-collapse:collapse;font-size:.86rem}
+table.t th{font-size:.76rem;color:var(--muted);text-align:start;font-weight:700;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr.clk:hover td{background:var(--card2)}
+.tw{overflow-x:auto}
+
+/* ═════════════ الأدوات ═════════════ */
+.tg{margin-bottom:22px}
+.tg>h3{font-size:.95rem;color:var(--muted);margin-bottom:10px}
+.tc{display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:transform .15s,border-color .15s}
+.tc:hover{border-color:var(--acc);transform:translateY(-2px)}
+.tc .ti{width:42px;height:42px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;font-size:1.3rem;flex:0 0 auto}
+.tc b{display:block}
+.tc small{display:block;font-size:.78rem;line-height:1.5}
+.tc .st{font-size:.72rem;margin-top:4px}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swot>div{border-radius:12px;padding:10px;border:1px solid var(--line);background:var(--card2)}
+.swot h4{font-size:.9rem;margin-bottom:6px}
+@media(max-width:560px){.swot{grid-template-columns:1fr}}
+.mx{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:1fr 1fr 24px;gap:8px}
+.mx .q{border-radius:12px;padding:10px;min-height:140px;border:1px solid var(--line)}
+.mx .q h4{font-size:.86rem;margin-bottom:6px}
+.mx .ax{font-size:.72rem;color:var(--muted);display:grid;place-items:center;font-weight:700}
+.mx .ay{writing-mode:vertical-rl;transform:rotate(180deg)}
+.mx .q .chip{display:inline-block;margin:2px}
+.bmc{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(120px,auto);gap:8px}
+.bmc label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.bmc textarea{flex:1;font-size:.82rem;font-weight:400;background:transparent;border:0;padding:0}
+.bmc .kp{grid-row:span 2}.bmc .vp{grid-row:span 2}.bmc .cs{grid-row:span 2}
+.bmc .cost{grid-column:span 2}.bmc .rev{grid-column:span 3}
+@media(max-width:760px){.bmc{grid-template-columns:1fr 1fr}.bmc>*{grid-row:auto!important;grid-column:auto!important}}
+.res{display:flex;flex-direction:column;gap:6px}
+.res .rr{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:.88rem}
+.res .rr b{font-variant-numeric:tabular-nums}
+.verdict{padding:10px 12px;border-radius:11px;font-weight:600;font-size:.9rem}
+.funnel .st{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto 4px;border-radius:10px;padding:8px;color:#fff;font-weight:700;font-size:.85rem;text-align:center}
+.funnel .cv{text-align:center;font-size:.76rem;color:var(--muted);margin-bottom:4px}
+.big-n{font-size:2rem;font-weight:700;line-height:1}
+
+/* ═════════════ النوافذ ═════════════ */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(20,14,8,.45);display:flex;align-items:center;justify-content:center;padding:16px;animation:fd .15s}
+.md{background:var(--card);border-radius:18px;width:100%;max-width:640px;max-height:min(92vh,900px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--line)}
+.md.wide{max-width:980px}
+.md-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.md-h b{flex:1;font-size:1.05rem}
+.md-b{padding:16px;overflow:auto;flex:1}
+.md-f{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+@keyframes fd{from{opacity:0}}
+@media(max-width:640px){.ov{align-items:flex-end;padding:0}.md{border-radius:18px 18px 0 0;max-height:94vh}.md-f{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fl{display:flex;flex-direction:column;gap:5px;font-size:.84rem;font-weight:600;min-width:0}
+.fl small{font-weight:400}
+.fl.full{grid-column:1/-1}
+@media(max-width:520px){.fg{grid-template-columns:1fr}}
+.lvl{display:flex;gap:4px}
+.lvl button{flex:1;border:1px solid var(--line);background:var(--card2);border-radius:9px;padding:.4rem 0;cursor:pointer;font-weight:700}
+.lvl button.on{background:var(--acc);color:var(--acc-t);border-color:transparent}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);z-index:200;background:var(--text);color:var(--bg);padding:.6rem 1.1rem;border-radius:12px;font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ═════════════ التقارير والطباعة ═════════════ */
+.rep h2{font-size:1.3rem}
+.rep .card{break-inside:avoid}
+.chart-box{position:relative;height:260px}
+@media print{
+  .top,.no-print,#toast{display:none!important}
+  body{background:#fff;color:#000}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border-color:#ccc}
+  .g2,.g3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="main.html" title="الرجوع إلى لوحة التحكم">→ لوحة التحكم</a>
+    <div class="ttl"><h1>🌱 تطوير</h1><small>مركز تطوير Shuaib Studio · Shuaib Gear · Shuaib Academy</small></div>
+    <div class="acts">
+      <button class="ib" data-a="settings" title="الإعدادات والميزانية" aria-label="الإعدادات">⚙</button>
+      <button class="ib" data-a="export" title="تصدير JSON" aria-label="تصدير">⬇</button>
+      <label class="ib" title="استيراد JSON" aria-label="استيراد">⬆<input type="file" id="imp" accept="application/json,.json" hidden></label>
+      <button class="ib" data-a="theme" id="themeBtn" title="الوضع الداكن/الفاتح" aria-label="تبديل الوضع">🌙</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الصفحة"></nav>
+</header>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════════════════════════
+   صفحة «تطوير» — مركز تطوير البزنس
+   - البيانات في localStorage بالمفتاح ss_dev (وتتزامن سحابيًا مع بقية بيانات لوحة التحكم عند فتح main.html)
+   - تقرأ (قراءة فقط) الإيرادات من فواتير لوحة التحكم ss_invoices إن وُجدت في نفس المتصفح
+   - تنظيم الكود: ثوابت ← أدوات مساعدة ← التخزين ← الحسابات (المستشار/الصحة/الميزانية) ← النوافذ والنماذج ← الصفحات ← الأدوات ← البيانات التجريبية ← التشغيل
+   ══════════════════════════════════════════════════════════════ */
+
+/* ═════ ثوابت ═════ */
+const KEY='ss_dev', UIKEY='ss_dev_ui';
+const DEPTS={
+  biz:  {n:'تطوير البزنس',  s:'البزنس',    i:'🏢', c:'#4677aa', d:'التوسع، الخدمات الجديدة، الأنظمة، الفريق'},
+  mkt:  {n:'تطوير الماركتنق',s:'الماركتنق', i:'📣', c:'#b0568a', d:'المحتوى، الحملات، البراند، المتابعون، معدل التفاعل'},
+  sales:{n:'تطوير المبيعات', s:'المبيعات',  i:'💰', c:'#5f8a6c', d:'الإيرادات، عدد العملاء، متوسط قيمة الطلب، معدل التحويل'},
+  buy:  {n:'المشتريات',      s:'المشتريات', i:'🛒', c:'#b08636', d:'المعدات المطلوبة، الأولوية، السعر، المورد، تاريخ الشراء، الحالة'}
+};
+const DK=Object.keys(DEPTS);
+const PST={idea:['فكرة','#8a8178'],plan:['تخطيط','#4677aa'],doing:['قيد التنفيذ','#b7791f'],done:['مكتمل','#5f8a6c'],hold:['متوقف','#b4524a']};
+const COSTS={equip:'معدات',soft:'برامج واشتراكات',mkt:'تسويق',staff:'رواتب / فريلانسر',other:'أخرى'};
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const TABS=[['overview','📊','لوحة التحكم'],['ideas','💡','بنك الأفكار'],['advisor','🧠','المستشار الذكي'],['projects','🚀','المشاريع'],['plans','🗓','الخطط'],['depts','🧩','الأقسام'],['reports','📑','التقارير'],['tools','🧰','الأدوات']];
+const PRIO={1:['عالية','b-bad'],2:['متوسطة','b-warn'],3:['منخفضة','b-info']};
+
+/* ═════ أدوات مساعدة ═════ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const N=v=>{if(typeof v==='number')return isFinite(v)?v:0;const s=String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/[^\d.\-]/g,'');return +s||0};
+const has=v=>v!==''&&v!=null;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=()=>iso(new Date());
+const curYM=()=>TODAY().slice(0,7);
+const addM=(ym,n)=>{const[y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const addD=(ds,n)=>{const d=new Date(ds+'T00:00');d.setDate(d.getDate()+n);return iso(d)};
+const daysTo=ds=>Math.round((new Date(ds+'T00:00')-new Date(TODAY()+'T00:00'))/864e5);
+const ymL=s=>s?MON[+s.slice(5,7)-1]+' '+s.slice(0,4):'—';
+const dL=s=>s?(+s.slice(8,10))+' '+MON[+s.slice(5,7)-1]+' '+s.slice(0,4):'—';
+const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const money=n=>fmt(n)+' '+(DB.settings.cur||'د.ب');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sum=(a,f)=>a.reduce((s,x)=>s+(+(f?f(x):x)||0),0);
+const avg=a=>a.length?sum(a)/a.length:null;
+const bar=(v,c)=>`<div class="bar"><i style="width:${clamp(Math.round(v||0),0,100)}%;${c?'--c:'+c:''}"></i></div>`;
+const dtag=k=>DEPTS[k]?`<span class="dtag" style="--c:${DEPTS[k].c}">${DEPTS[k].i} ${DEPTS[k].s}</span>`:'';
+const pips=(v,c)=>`<span class="pips" style="${c?'--c:'+c:''}">${[1,2,3,4,5].map(n=>`<i class="${n<=v?'on':''}"></i>`).join('')}</span>`;
+const scoreCol=v=>v==null?'var(--muted)':v>=75?'var(--acc)':v>=50?'var(--info)':v>=35?'var(--warn)':'var(--bad)';
+const scoreTxt=v=>v==null?'لا بيانات بعد':v>=80?'ممتاز':v>=60?'جيد':v>=40?'يحتاج انتباه':'ضعيف';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+const brands=()=>(DB.settings.brands||[]).map(b=>[b,b]);
+
+/* ═════ التخزين ═════ */
+const D0=()=>({v:1,u:0,
+  settings:{budget:0,monthly:0,cur:'د.ب',durW:0.1,minCost:50,brands:['Shuaib Studio','Shuaib Gear','Shuaib Academy'],alloc:{biz:0,mkt:0,sales:0,buy:0}},
+  ideas:[],projects:[],goals:[],mgoals:[],reviews:{},kpis:[],revenue:{},purchases:[],expenses:[],
+  tools:{swot:{s:[],w:[],o:[],t:[]},okr:[],bmc:{},competitors:[],calc:{},campaigns:[],partners:[],experiments:[],decisions:[],habits:[],countdowns:[]}});
+function fix(o){
+  const d=D0();o=Object.assign(d,o||{});
+  o.settings=Object.assign(D0().settings,o.settings||{});o.settings.alloc=Object.assign({biz:0,mkt:0,sales:0,buy:0},o.settings.alloc||{});
+  o.tools=Object.assign(D0().tools,o.tools||{});o.tools.swot=Object.assign({s:[],w:[],o:[],t:[]},o.tools.swot||{});
+  ['ideas','projects','goals','mgoals','kpis','purchases','expenses'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['okr','competitors','campaigns','partners','experiments','decisions','habits','countdowns'].forEach(k=>{if(!Array.isArray(o.tools[k]))o.tools[k]=[]});
+  o.projects.forEach(p=>{p.costs=Object.assign({equip:0,soft:0,mkt:0,staff:0,other:0},p.costs||{});if(!Array.isArray(p.tasks))p.tasks=[];if(!Array.isArray(p.calcs))p.calcs=[]});
+  o.ideas.forEach(i=>{if(!Array.isArray(i.tags))i.tags=[]});
+  o.kpis.forEach(k=>{if(!k.vals||typeof k.vals!=='object')k.vals={}});
+  return o;
+}
+let LAST='';
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s){LAST=s;return fix(JSON.parse(s))}}catch(e){}
+  const d=fix(demo());try{LAST=JSON.stringify(d);localStorage.setItem(KEY,LAST)}catch(e){}return d;
+}
+function save(){DB.u=Date.now();try{LAST=JSON.stringify(DB);localStorage.setItem(KEY,LAST)}catch(e){toast('⚠ تعذّر الحفظ — مساحة المتصفح ممتلئة')}}
+let DB=load();
+// إن حدّثت لوحة التحكم (main.html) البيانات من السحابة في تبويب آخر ← نعرض النسخة الجديدة
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||e.newValue===LAST)return;try{DB=fix(JSON.parse(e.newValue));LAST=e.newValue;if(!$('.ov'))render();toast('☁ وصلت تحديثات من جهاز آخر')}catch(x){}});
+const UI=Object.assign({tab:'overview',dept:'biz',pview:'kanban',pdept:'all',ty:String(new Date().getFullYear()),py:String(new Date().getFullYear()),pm:curYM(),rt:'month',rm:curYM(),ry:String(new Date().getFullYear()),iq:'',idept:'all',itag:'',isort:'score',ishow:'open'},(()=>{try{return JSON.parse(localStorage.getItem(UIKEY)||'{}')}catch(e){return{}}})());
+const saveUI=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(UI))}catch(e){}};
+
+/* ═════ بيانات لوحة التحكم (قراءة فقط) ═════ */
+let LNK=null;
+function linked(){
+  if(LNK)return LNK;
+  const L={has:false,rev:{},cnt:{},ses:{},clients:0};
+  try{const inv=JSON.parse(localStorage.getItem('ss_invoices')||'[]');inv.forEach(i=>{if(!i||i.status==='draft'||!i.date)return;const k=String(i.date).slice(0,7);L.rev[k]=(L.rev[k]||0)+(N(i.grand)-N(i.vat));L.cnt[k]=(L.cnt[k]||0)+1;L.has=true})}catch(e){}
+  try{L.clients=JSON.parse(localStorage.getItem('ss_clients')||'[]').length}catch(e){}
+  try{(JSON.parse(localStorage.getItem('ss_payroll')||'{}').sessions||[]).forEach(s=>{if(s&&s.d){const k=s.d.slice(0,7);L.ses[k]=(L.ses[k]||0)+1}})}catch(e){}
+  return LNK=L;
+}
+// إيراد شهر: من الفواتير الحقيقية إن وُجدت لذلك الشهر، وإلا الإدخال اليدوي
+function revOf(ym){const L=linked();if(L.rev[ym]!=null)return{v:L.rev[ym],src:'inv'};if(has(DB.revenue[ym]))return{v:N(DB.revenue[ym]),src:'man'};return{v:null,src:''}}
+
+/* ═════ الحسابات ═════ */
+const pCost=p=>sum(Object.values(p.costs||{}));
+const prog=p=>p.status==='done'?100:p.tasks&&p.tasks.length?Math.round(100*p.tasks.filter(t=>t.done).length/p.tasks.length):clamp(N(p.progress),0,100);
+const isLate=p=>!!p.end&&p.end<TODAY()&&(p.status==='doing'||p.status==='plan');
+const payback=p=>N(p.ret)>0?pCost(p)/N(p.ret):null;
+const goalPct=g=>N(g.target)>0?clamp(100*N(g.current)/N(g.target),0,100):0;
+const kpiPct=(k,ym)=>{const v=N(k.vals[ym]),t=N(k.target);if(!t||!has(k.vals[ym]))return null;return clamp(k.lo?(v<=t?100:100*t/v):100*v/t,0,100)};
+const inR=(d,a,b)=>!!d&&d>=a&&d<=b;
+// المصروف في فترة: المصروفات المسجّلة + المشتريات التي تمت
+function spent(dk,from,to){return sum(DB.expenses.filter(x=>(!dk||x.dept===dk)&&inR(x.date,from,to)),x=>x.amount)+(!dk||dk==='buy'?sum(DB.purchases.filter(p=>p.status==='bought'&&inR(p.date,from,to)),p=>p.price):0)}
+const monthRange=ym=>[ym+'-01',ym+'-31'];
+const yearRange=y=>[y+'-01-01',y+'-12-31'];
+
+// ── المستشار الذكي: درجة الأولوية ──
+// الخام = (العائد × الأثر) ÷ (التكلفة × الجهد × المخاطرة) × وزن المدة ، وزن المدة = 1 ÷ (1 + معامل المدة × الأشهر)
+// الدرجة المعروضة 0–100 = 100 × √(الخام ÷ أعلى خام) — الجذر حتى لا تبتلع الفكرة الأولى كل الفروق
+function advise(){
+  const S=DB.settings,B=N(S.budget),w=N(S.durW)||0,minC=Math.max(N(S.minCost),1);
+  const open=DB.ideas.filter(i=>i.status==='open');
+  const L=open.map(i=>{
+    const incomplete=!has(i.ret)||!has(i.cost);
+    const cost=N(i.cost),ret=N(i.ret),imp=N(i.impact)||3,ef=N(i.effort)||3,rk=N(i.risk)||3,mo=Math.max(N(i.months)||1,.5);
+    const dw=1/(1+w*mo),raw=incomplete?-1:(ret*imp)/(Math.max(cost,minC)*ef*rk)*dw;
+    return{i,raw,dw,cost,ret,imp,ef,rk,mo,incomplete,over:B>0&&cost>B};
+  });
+  const ok=L.filter(x=>!x.incomplete),max=Math.max(0,...ok.map(x=>x.raw));
+  L.forEach(x=>{x.score=x.incomplete?null:max>0?Math.round(100*Math.sqrt(Math.max(x.raw,0)/max)):0});
+  L.sort((a,b)=>b.raw-a.raw);
+  const med=k=>{const v=ok.map(x=>x[k]).sort((a,b)=>a-b);return v.length?v[Math.floor(v.length/2)]:0};
+  const mRet=med('ret'),mCost=med('cost');
+  L.forEach(x=>{const P=[],M=[];if(x.incomplete){x.why={P,M:['تفاصيل ناقصة: أضف التكلفة والعائد']};return}
+    const roi=x.cost>0?x.ret/x.cost:null;
+    if(roi!=null&&roi>=5)P.push(`كل 1 ${S.cur} يرجع ${fmt(roi)}`);else if(roi!=null&&roi<1.2)M.push('العائد قريب من التكلفة');
+    if(x.ret>=mRet*1.3)P.push('عائد متوقع مرتفع');
+    if(x.cost<=mCost*.6)P.push('تكلفة منخفضة');else if(x.cost>=mCost*2)M.push('تكلفة عالية');
+    if(x.ef<=2)P.push('جهد قليل');else if(x.ef>=4)M.push('جهد كبير');
+    if(x.rk<=2)P.push('مخاطرة منخفضة');else if(x.rk>=4)M.push('مخاطرة عالية');
+    if(x.imp>=4)P.push('أثر استراتيجي عالٍ');else if(x.imp<=2)M.push('أثر محدود');
+    if(x.mo<=2)P.push('نتيجة سريعة');else if(x.mo>=6)M.push(`تأخذ ${x.mo} أشهر`);
+    if(x.over)M.push('أعلى من الميزانية المتاحة');
+    x.why={P,M}});
+  // خطة الميزانية: أخذ الأفكار بالترتيب ما دامت التكلفة ضمن المتبقي
+  let left=B;L.forEach(x=>{x.inBudget=false;if(!B||x.incomplete)return;if(x.cost<=left){x.inBudget=true;left-=x.cost}});
+  L.left=left;return L;
+}
+// ── صحة القسم: متوسط ما يتوفر من (أهداف السنة، مؤشرات الشهر، أهداف الشهر، المشاريع) ──
+function deptScore(dk,ym){
+  const y=ym.slice(0,4),parts=[];
+  const G=DB.goals.filter(g=>g.year==y&&g.dept===dk&&N(g.target)>0);if(G.length)parts.push(avg(G.map(goalPct)));
+  const K=DB.kpis.filter(k=>k.dept===dk).map(k=>kpiPct(k,ym)).filter(v=>v!=null);if(K.length)parts.push(avg(K));
+  const M=DB.mgoals.filter(g=>g.ym===ym&&g.dept===dk);if(M.length)parts.push(100*M.filter(g=>g.done).length/M.length);
+  const P=DB.projects.filter(p=>p.dept===dk&&(p.status==='doing'||p.status==='done'));if(P.length)parts.push(avg(P.map(p=>Math.max(0,prog(p)-(isLate(p)?25:0)))));
+  return parts.length?Math.round(clamp(avg(parts),0,100)):null;
+}
+function health(ym){const s=DK.map(d=>deptScore(d,ym)).filter(v=>v!=null);return s.length?Math.round(avg(s)):null}
+// ── العادات: الأيام حتى الموعد القادم (سالب = متأخر) ──
+const EVERY={w:[7,'أسبوعي'],m:[30,'شهري'],y:[365,'سنوي']};
+function habitLast(h){return (h.log||[]).slice().sort().pop()||''}
+function habitDue(h){const l=habitLast(h);if(!l)return 0;return daysTo(addD(l,(EVERY[h.every]||EVERY.w)[0]))}
+// ── التنبيهات ──
+function reminders(){
+  const R=[],t=TODAY(),ym=curYM();
+  DB.tools.campaigns.forEach(c=>{if(!c.date||c.done==='yes')return;const d=daysTo(c.date),lead=N(c.lead)||30;if(d>=0&&d<=lead)R.push({i:'📅',t:`«${c.name}» بعد ${d} يوم — ${d<=14?'آخر فرصة للتحضير':'وقت التحضير الآن'}`,lv:d<=14?'bad':'warn',go:'tool:campaigns'})});
+  DB.projects.filter(isLate).forEach(p=>R.push({i:'⏰',t:`مشروع متأخر: ${p.name} (كان موعده ${dL(p.end)})`,lv:'bad',go:'proj:'+p.id}));
+  DK.forEach(dk=>{const a=N(DB.settings.alloc[dk]);if(!a)return;const s=spent(dk,...monthRange(ym));if(s>a)R.push({i:'💸',t:`تجاوز ميزانية ${DEPTS[dk].s} هذا الشهر: ${money(s)} من ${money(a)}`,lv:'bad',go:'tool:budget'});else if(s>=a*.85)R.push({i:'💸',t:`ميزانية ${DEPTS[dk].s} قاربت على الانتهاء (${Math.round(100*s/a)}%)`,lv:'warn',go:'tool:budget'})});
+  DB.tools.habits.forEach(h=>{const d=habitDue(h);if(d<=0)R.push({i:'🔁',t:`${h.n} — ${d<0?'متأخرة '+(-d)+' يوم':'موعدها اليوم'}`,lv:'warn',go:'tool:habits'})});
+  DB.tools.decisions.forEach(d=>{if(d.date&&!d.outcome&&addD(d.date,90)<=t)R.push({i:'⚖️',t:`مرّت 3 أشهر على قرار «${d.title}» — سجّل نتيجته`,lv:'info',go:'tool:decisions'})});
+  DB.tools.countdowns.forEach(c=>{if(!c.date||N(c.progress)>=100)return;const d=daysTo(c.date);if(d>=0&&d<=21)R.push({i:'⏳',t:`«${c.title}» بعد ${d} يوم — الإنجاز ${N(c.progress)}%`,lv:d<=7?'bad':'warn',go:'tool:countdowns'})});
+  const pm=addM(ym,-1),rv=DB.reviews[pm];if(DB.mgoals.some(g=>g.ym===pm)&&!(rv&&rv.closed))R.push({i:'📝',t:`لم تُغلق مراجعة شهر ${ymL(pm)} بعد`,lv:'info',go:'plans:'+pm});
+  return R;
+}
+
+/* ═════ النوافذ والنماذج ═════ */
+function modal(title,body,o={}){
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="md ${o.wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title.replace(/<[^>]+>/g,''))}"><div class="md-h"><b>${title}</b><button class="x" data-close aria-label="إغلاق">✕</button></div><div class="md-b">${body}</div>${o.foot?`<div class="md-f">${o.foot}</div>`:''}</div>`;
+  document.body.appendChild(ov);document.body.classList.add('lock');
+  const close=()=>{if(!ov.isConnected)return;ov.remove();if(!$('.ov'))document.body.classList.remove('lock');o.onClose&&o.onClose()};
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close()});
+  ov._close=close;return{el:$('.md',ov),body:$('.md-b',ov),close};
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'){const o=$$('.ov').pop();if(o)o._close()}});
+// منشئ النماذج: {k,l,t:'text|area|sel|date|num|money|lvl|tags',o:[[قيمة,نص]],full,ph,hint}
+function fieldsH(F,d){return `<div class="fg">`+F.map(f=>{const v=d[f.k]==null?'':d[f.k];let inp;
+  switch(f.t){
+    case 'area':inp=`<textarea data-k="${f.k}" rows="${f.rows||3}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;break;
+    case 'sel':inp=`<select data-k="${f.k}">${f.o.map(([a,b])=>`<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;break;
+    case 'lvl':inp=`<div class="lvl" role="group">${[1,2,3,4,5].map(n=>`<button type="button" data-v="${n}" class="${N(v||3)===n?'on':''}" aria-pressed="${N(v||3)===n}">${n}</button>`).join('')}</div><input type="hidden" data-k="${f.k}" value="${esc(v||3)}">`;break;
+    case 'num':case 'money':inp=`<input type="text" inputmode="decimal" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'0')}">`;break;
+    case 'date':inp=`<input type="date" data-k="${f.k}" value="${esc(v)}">`;break;
+    case 'tags':inp=`<input type="text" data-k="${f.k}" value="${esc((v||[]).join('، '))}" placeholder="${esc(f.ph||'افصل بين الوسوم بفاصلة')}">`;break;
+    default:inp=`<input type="text" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}">`;
+  }
+  return `<label class="fl ${f.full?'full':''}"><span>${f.l}${f.hint?` <small>${f.hint}</small>`:''}</span>${inp}</label>`}).join('')+'</div>'}
+function readF(root,F){const o={};F.forEach(f=>{const e=root.querySelector(`[data-k="${f.k}"]`);if(!e)return;let v=e.value;
+  if(f.t==='num'||f.t==='money')v=v.trim()===''?'':N(v);else if(f.t==='lvl')v=N(v)||3;else if(f.t==='tags')v=v.split(/[,،]/).map(s=>s.trim()).filter(Boolean);else v=v.trim();o[f.k]=v});return o}
+document.addEventListener('click',e=>{const b=e.target.closest('.lvl button');if(!b)return;const w=b.parentNode;$$('button',w).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});w.nextElementSibling.value=b.dataset.v});
+function formModal(title,F,d,onSave,o={}){
+  const m=modal(title,fieldsH(F,d)+(o.extra||''),{foot:`<button class="btn p" data-save>💾 حفظ</button>${o.del?'<button class="btn bad" data-del>🗑 حذف</button>':''}<span class="sp"></span><button class="btn g" data-close>إلغاء</button>`});
+  const go=()=>{const v=readF(m.el,F);if(o.req&&!String(v[o.req]||'').trim()){toast('اكتب '+F.find(f=>f.k===o.req).l);return}onSave(v);m.close()};
+  $('[data-save]',m.el).onclick=go;
+  m.el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go()}});
+  if(o.del)$('[data-del]',m.el).onclick=()=>{if(confirm('حذف نهائي؟')){o.del();m.close()}};
+  setTimeout(()=>{const f=$('input:not([type=hidden]),textarea,select',m.el);if(f&&!matchMedia('(hover:none)').matches)f.focus()},40);
+  return m;
+}
+const after=fn=>()=>{fn();save();render()};
+
+/* ═════ الأفكار ═════ */
+const IDEA_F=()=>[{k:'title',l:'العنوان',full:1,ph:'مثال: باقة اشتراك شهري للمطاعم'},{k:'desc',l:'الوصف',t:'area',full:1},
+  {k:'dept',l:'القسم',t:'sel',o:DK.map(k=>[k,DEPTS[k].i+' '+DEPTS[k].s])},{k:'brand',l:'البراند',t:'sel',o:brands()},
+  {k:'cost',l:'التكلفة التقديرية',t:'money',hint:DB.settings.cur},{k:'ret',l:'العائد المتوقع خلال سنة',t:'money',hint:DB.settings.cur},
+  {k:'impact',l:'الأثر الاستراتيجي',t:'lvl',hint:'1 محدود — 5 كبير'},{k:'effort',l:'الجهد',t:'lvl',hint:'1 سهل — 5 صعب'},
+  {k:'risk',l:'المخاطرة',t:'lvl',hint:'1 آمنة — 5 خطرة'},{k:'months',l:'المدة المتوقعة',t:'num',hint:'بالأشهر'},{k:'tags',l:'الوسوم',t:'tags',full:1}];
+function ideaModal(id,pre){
+  const i=id?DB.ideas.find(x=>x.id===id):Object.assign({dept:'biz',brand:DB.settings.brands[0]||'',impact:3,effort:3,risk:3,months:1,tags:[]},pre||{});if(!i)return;
+  return formModal(id?'✎ تعديل الفكرة':'💡 فكرة جديدة',IDEA_F(),i,v=>{
+    if(id)Object.assign(i,v,{updated:TODAY()});else DB.ideas.unshift(Object.assign({id:uid('i'),status:'open',created:TODAY()},v));
+    save();render();if(pre&&pre._then)pre._then(id||DB.ideas[0].id);
+  },{req:'title',del:id?()=>{DB.ideas=DB.ideas.filter(x=>x.id!==id);save();render()}:null});
+}
+function ideaToProject(id){
+  const i=DB.ideas.find(x=>x.id===id);if(!i)return;
+  const s=TODAY(),e=addD(s,Math.round((N(i.months)||1)*30));
+  const p=newProject({name:i.title,dept:i.dept,brand:i.brand,status:'plan',start:s,end:e,notes:i.desc||'',ret:N(i.ret)?Math.round(N(i.ret)/12):'',ideaId:i.id});
+  p.costs[i.dept==='buy'?'equip':i.dept==='mkt'?'mkt':'other']=N(i.cost);
+  DB.projects.push(p);i.status='project';i.projectId=p.id;save();render();toast('🚀 تحوّلت الفكرة إلى مشروع');projModal(p.id);
+}
+
+/* ═════ المشاريع ═════ */
+function newProject(o){return Object.assign({id:uid('p'),name:'',dept:'biz',brand:DB.settings.brands[0]||'',status:'plan',start:TODAY(),end:addD(TODAY(),60),progress:0,tasks:[],costs:{equip:0,soft:0,mkt:0,staff:0,other:0},ret:'',notes:'',calcs:[],created:TODAY()},o||{})}
+function projModal(id,pre){
+  const orig=id?DB.projects.find(x=>x.id===id):null;if(id&&!orig)return;
+  const P=JSON.parse(JSON.stringify(orig||newProject(pre)));
+  const m=modal(id?'🚀 '+esc(P.name||'مشروع'):'🚀 مشروع جديد','',{wide:true,foot:`<button class="btn p" data-psave>💾 حفظ</button>${id?'<button class="btn bad" data-pdel>🗑 حذف</button>':''}<span class="sp" style="flex:1"></span><button class="btn g" data-close>إلغاء</button>`});
+  const opt=(o,v)=>o.map(([a,b])=>`<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${esc(b)}</option>`).join('');
+  const draw=()=>{
+    const tc=pCost(P),pb=payback(P),pr=prog(P),idea=P.ideaId&&DB.ideas.find(x=>x.id===P.ideaId);
+    m.body.innerHTML=`<div class="fg">
+      <label class="fl full"><span>اسم المشروع</span><input type="text" data-pk="name" value="${esc(P.name)}"></label>
+      <label class="fl"><span>القسم</span><select data-pk="dept">${opt(DK.map(k=>[k,DEPTS[k].i+' '+DEPTS[k].s]),P.dept)}</select></label>
+      <label class="fl"><span>البراند</span><select data-pk="brand">${opt(brands(),P.brand)}</select></label>
+      <label class="fl"><span>الحالة</span><select data-pk="status">${opt(Object.keys(PST).map(k=>[k,PST[k][0]]),P.status)}</select></label>
+      <label class="fl"><span>نسبة الإنجاز ${P.tasks.length?'<small>(تُحسب من المهام)</small>':''}</span>${P.tasks.length?`<div class="row" style="min-height:38px">${bar(pr)}<b>${pr}%</b></div>`:`<div class="row"><input type="range" min="0" max="100" step="5" data-pk="progress" value="${N(P.progress)}" style="flex:1"><b data-prv>${N(P.progress)}%</b></div>`}</label>
+      <label class="fl"><span>تاريخ البدء</span><input type="date" data-pk="start" value="${esc(P.start)}"></label>
+      <label class="fl"><span>تاريخ الانتهاء</span><input type="date" data-pk="end" value="${esc(P.end)}"></label>
+    </div>
+    <div class="hr"></div>
+    <div class="ch"><b>✅ المهام الفرعية</b><small class="sp">${P.tasks.filter(t=>t.done).length} / ${P.tasks.length}</small></div>
+    <div class="list">${P.tasks.map(t=>`<div class="li"><button class="chk ${t.done?'on':''}" data-tk="${t.id}" aria-label="تم">${t.done?'✓':''}</button><span class="tx ${t.done?'done-t':''}">${esc(t.t)}</span><button class="x" data-tdel="${t.id}" aria-label="حذف">✕</button></div>`).join('')}
+      <input type="text" id="tadd" placeholder="+ مهمة جديدة ثم Enter"></div>
+    <div class="hr"></div>
+    <div class="ch"><b>💵 تكلفة البدء</b><span class="sp"></span><b class="num">${money(tc)}</b></div>
+    <div class="grid g3">${Object.keys(COSTS).map(k=>`<label class="fl"><span>${COSTS[k]}</span><input type="text" inputmode="decimal" data-pc="${k}" value="${N(P.costs[k])||''}" placeholder="0"></label>`).join('')}
+      <label class="fl"><span>العائد المتوقع شهريًا</span><input type="text" inputmode="decimal" data-pk="ret" value="${esc(P.ret)}" placeholder="0"></label></div>
+    <div class="note" style="margin-top:10px">⏱ مدة استرداد رأس المال: <b>${pb==null?'— (أدخل العائد الشهري)':pb<=0?'فوري':fmt(pb)+' شهر'}</b>${pb?` · العائد السنوي ${money(N(P.ret)*12)} · العائد على الاستثمار خلال سنة ${tc?Math.round(100*(N(P.ret)*12-tc)/tc)+'%':'—'}`:''}</div>
+    <div class="hr"></div>
+    <label class="fl full"><span>📝 ملاحظات</span><textarea data-pk="notes" rows="3">${esc(P.notes)}</textarea></label>
+    ${P.calcs.length?`<div class="hr"></div><div class="ch"><b>🧮 نتائج الحاسبات المحفوظة</b></div><div class="list">${P.calcs.map(c=>`<div class="li"><span class="tx"><b>${esc(c.t)}</b><small>${esc(c.sum)} · ${dL(c.at)}</small></span><button class="x" data-cdel="${c.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`:''}
+    ${idea?`<p class="note" style="margin-top:10px">💡 أصل المشروع: فكرة «${esc(idea.title)}»</p>`:''}`;
+  };
+  draw();
+  const num=k=>['ret'].includes(k);
+  m.body.addEventListener('input',e=>{const t=e.target;
+    if(t.dataset.pk){P[t.dataset.pk]=num(t.dataset.pk)?(t.value.trim()===''?'':N(t.value)):t.value;if(t.dataset.pk==='progress'){P.progress=N(t.value);$('[data-prv]',m.body).textContent=t.value+'%'}}
+    if(t.dataset.pc){P.costs[t.dataset.pc]=N(t.value)}});
+  m.body.addEventListener('change',e=>{const t=e.target;if(t.dataset.pc||t.dataset.pk==='ret'||t.dataset.pk==='status'){const y=m.body.scrollTop;draw();m.body.scrollTop=y}});
+  m.body.addEventListener('click',e=>{const t=e.target.closest('[data-tk],[data-tdel],[data-cdel]');if(!t)return;
+    if(t.dataset.tk){const k=P.tasks.find(x=>x.id===t.dataset.tk);k.done=!k.done}
+    else if(t.dataset.tdel)P.tasks=P.tasks.filter(x=>x.id!==t.dataset.tdel);
+    else if(t.dataset.cdel)P.calcs=P.calcs.filter(x=>x.id!==t.dataset.cdel);
+    const y=m.body.scrollTop;draw();m.body.scrollTop=y});
+  m.body.addEventListener('keydown',e=>{if(e.target.id==='tadd'&&e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(!v)return;P.tasks.push({id:uid('t'),t:v,done:false});draw();$('#tadd',m.body).focus()}});
+  $('[data-psave]',m.el).onclick=()=>{const ta=$('#tadd',m.body);if(ta&&ta.value.trim())P.tasks.push({id:uid('t'),t:ta.value.trim(),done:false});
+    if(!P.name.trim()){toast('اكتب اسم المشروع');return}
+    if(P.status==='done'&&!P.doneAt)P.doneAt=TODAY();if(P.status!=='done')delete P.doneAt;
+    if(orig)Object.assign(orig,P);else DB.projects.push(P);save();m.close();render();toast('✓ حُفظ المشروع')};
+  if(id)$('[data-pdel]',m.el).onclick=()=>{if(!confirm('حذف المشروع نهائيًا؟'))return;DB.projects=DB.projects.filter(x=>x.id!==id);DB.ideas.forEach(i=>{if(i.projectId===id){i.status='open';delete i.projectId}});save();m.close();render()};
+}
+function setStatus(id,s){const p=DB.projects.find(x=>x.id===id);if(!p||p.status===s)return;p.status=s;if(s==='done')p.doneAt=TODAY();else delete p.doneAt;save();render();toast(`نُقل «${p.name}» إلى ${PST[s][0]}`)}
+
+/* ═════ الأهداف والمؤشرات والمشتريات (نماذج) ═════ */
+const GOAL_F=()=>[{k:'title',l:'الهدف',full:1},{k:'dept',l:'القسم',t:'sel',o:DK.map(k=>[k,DEPTS[k].s])},{k:'kpi',l:'مؤشر القياس (KPI)',ph:'مثال: عدد المتابعين'},{k:'target',l:'المستهدف',t:'num'},{k:'current',l:'المحقق حتى الآن',t:'num'},{k:'unit',l:'الوحدة',ph:'متابع / % / د.ب'}];
+function goalModal(id,pre){const g=id?DB.goals.find(x=>x.id===id):Object.assign({dept:'biz',year:UI.py},pre||{});if(!g)return;
+  formModal(id?'✎ هدف سنوي':'🎯 هدف سنوي جديد — '+esc(g.year),GOAL_F(),g,v=>{if(id)Object.assign(g,v);else DB.goals.push(Object.assign({id:uid('g'),year:g.year},v));save();render()},{req:'title',del:id?()=>{DB.goals=DB.goals.filter(x=>x.id!==id);DB.mgoals.forEach(m=>{if(m.goalId===id)m.goalId=''});save();render()}:null})}
+function mgoalModal(id,pre){const g=id?DB.mgoals.find(x=>x.id===id):Object.assign({dept:'biz',ym:UI.pm,goalId:''},pre||{});if(!g)return;
+  const yg=DB.goals.filter(x=>x.year==g.ym.slice(0,4));
+  formModal(id?'✎ هدف الشهر':'📅 هدف جديد — '+ymL(g.ym),[{k:'title',l:'الهدف',full:1},{k:'dept',l:'القسم',t:'sel',o:DK.map(k=>[k,DEPTS[k].s])},{k:'goalId',l:'مرتبط بهدف سنوي',t:'sel',o:[['','— بدون —'],...yg.map(x=>[x.id,x.title])]}],g,v=>{
+    if(v.goalId){const p=DB.goals.find(x=>x.id===v.goalId);if(p&&!id&&!pre?.dept)v.dept=p.dept}
+    if(id)Object.assign(g,v);else DB.mgoals.push(Object.assign({id:uid('m'),ym:g.ym,done:false},v));save();render()},{req:'title',del:id?()=>{DB.mgoals=DB.mgoals.filter(x=>x.id!==id);save();render()}:null})}
+function kpiModal(id,pre){const k=id?DB.kpis.find(x=>x.id===id):Object.assign({dept:UI.dept,lo:''},pre||{});if(!k)return;
+  formModal(id?'✎ مؤشر أداء':'📏 مؤشر أداء جديد',[{k:'n',l:'اسم المؤشر',full:1,ph:'مثال: متابعين جدد'},{k:'dept',l:'القسم',t:'sel',o:DK.map(d=>[d,DEPTS[d].s])},{k:'unit',l:'الوحدة'},{k:'target',l:'المستهدف الشهري',t:'num'},{k:'lo',l:'الأفضل',t:'sel',o:[['','الأعلى أفضل'],['1','الأقل أفضل (مثل التكاليف)']]}],k,v=>{
+    if(id)Object.assign(k,v);else DB.kpis.push(Object.assign({id:uid('k'),vals:{}},v));save();render()},{req:'n',del:id?()=>{DB.kpis=DB.kpis.filter(x=>x.id!==id);save();render()}:null})}
+const PUR_F=()=>[{k:'item',l:'المعدة / المشترى',full:1},{k:'priority',l:'الأولوية',t:'sel',o:[['1','عالية'],['2','متوسطة'],['3','منخفضة']]},{k:'price',l:'السعر',t:'money'},{k:'vendor',l:'المورد'},{k:'brand',l:'البراند',t:'sel',o:brands()},{k:'status',l:'الحالة',t:'sel',o:[['needed','مطلوب'],['bought','تم الشراء']]},{k:'date',l:'تاريخ الشراء (أو المخطط)',t:'date'},{k:'ret',l:'العائد الشهري المتوقع منها',t:'money',hint:'للمستشار: متى أشتريها'},{k:'notes',l:'ملاحظات',t:'area',full:1,rows:2}];
+function purModal(id){const p=id?DB.purchases.find(x=>x.id===id):{priority:'2',status:'needed',brand:DB.settings.brands[0]||''};if(!p)return;
+  formModal(id?'✎ '+esc(p.item):'🛒 مشترى جديد',PUR_F(),p,v=>{if(v.status==='bought'&&!v.date)v.date=TODAY();if(id)Object.assign(p,v);else DB.purchases.push(Object.assign({id:uid('b')},v));save();render()},{req:'item',del:id?()=>{DB.purchases=DB.purchases.filter(x=>x.id!==id);save();render()}:null})}
+
+/* ═════ العرض الرئيسي ═════ */
+const VIEWS={};
+function render(){
+  LNK=null;
+  $('#tabs').innerHTML=TABS.map(([k,i,n])=>`<button class="tab" role="tab" aria-selected="${UI.tab===k}" data-a="tab" data-id="${k}">${i} ${n}</button>`).join('');
+  $('#main').innerHTML=(VIEWS[UI.tab]||VIEWS.overview)();
+  $('#themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
+  if(UI.tab==='reports')drawCharts();
+}
+function go(tab){UI.tab=tab;saveUI();render();scrollTo({top:0})}
+
+/* ── 1) لوحة التحكم ── */
+VIEWS.overview=()=>{
+  const ym=curYM(),y=ym.slice(0,4),L=advise(),H=health(ym);
+  const ideas=DB.ideas.filter(i=>i.status!=='archived'),newI=ideas.filter(i=>(i.created||'').slice(0,7)===ym).length;
+  const act=DB.projects.filter(p=>p.status==='doing'),plan=DB.projects.filter(p=>p.status==='plan');
+  const need=sum(DB.projects.filter(p=>p.status==='plan'||p.status==='doing'||p.status==='idea'),pCost)+sum(ideas.filter(i=>i.status==='open'),i=>N(i.cost));
+  const live=DB.projects.filter(p=>p.status!=='hold'),done=live.length?Math.round(avg(live.map(prog))):0;
+  const mg=DB.mgoals.filter(g=>g.ym===ym),mp=mg.length?Math.round(100*mg.filter(g=>g.done).length/mg.length):null;
+  const yg=DB.goals.filter(g=>g.year==y),yp=yg.length?Math.round(avg(yg.map(goalPct))):null;
+  const dim=new Date(+y,+ym.slice(5),0).getDate(),dleft=dim-new Date().getDate(),yleft=daysTo(y+'-12-31');
+  const top=L.filter(x=>!x.incomplete).sort((a,b)=>(b.inBudget||!N(DB.settings.budget))-(a.inBudget||!N(DB.settings.budget))||b.raw-a.raw).slice(0,3);
+  const R=reminders();
+  return `<div class="sec-h"><h2>أهلًا 👋 هذه صورة تطوير البزنس اليوم</h2><p>${dL(TODAY())} · ${R.length?R.length+' تنبيه يحتاج انتباهك':'لا تنبيهات — كل شيء في مكانه'}</p></div>
+  <div class="grid g4">
+    <div class="card kpi clk" data-a="tab" data-id="ideas"><span class="l">💡 الأفكار</span><span class="v">${ideas.filter(i=>i.status==='open').length}</span><span class="s"><bdi dir="ltr">+${newI}</bdi> هذا الشهر · ${ideas.filter(i=>i.status==='project').length} تحوّلت لمشاريع</span></div>
+    <div class="card kpi clk" data-a="tab" data-id="projects"><span class="l">🚀 المشاريع النشطة</span><span class="v">${act.length}</span><span class="s">${plan.length} في التخطيط · ${DB.projects.filter(isLate).length} متأخر</span></div>
+    <div class="card kpi"><span class="l">💵 إجمالي التكلفة المطلوبة</span><span class="v num">${money(need)}</span><span class="s">الميزانية المتاحة: ${money(DB.settings.budget)}</span></div>
+    <div class="card kpi"><span class="l">✅ نسبة الإنجاز</span><span class="v">${done}%</span>${bar(done)}<span class="s">متوسط تقدّم المشاريع</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card span2"><div class="ch"><b>❤️ صحة البزنس</b><small class="sp"></small><small>من 100 · أداء الأقسام الأربعة هذا الشهر</small></div>
+      <div class="health"><div class="ring" style="--v:${H||0};--c:${scoreCol(H)}"><div><span><b>${H==null?'—':H}</b><br><small>${scoreTxt(H)}</small></span></div></div>
+      <div class="dbars">${DK.map(k=>{const s=deptScore(k,ym);return `<div class="dbar" data-a="dept" data-id="${k}" title="افتح القسم"><span>${DEPTS[k].i} ${DEPTS[k].s}</span>${bar(s||0,DEPTS[k].c)}<b class="num">${s==null?'—':s}</b></div>`}).join('')}
+      <small>تُحسب من: أهداف السنة، مؤشرات الشهر، أهداف الشهر، وتقدّم المشاريع (المتأخر يُنقص).</small></div></div></div>
+    <div class="card"><div class="ch"><b>📆 التقدّم</b></div>
+      <div class="kpi"><span class="l">${ymL(ym)} <small>· بقي ${dleft} يوم</small></span><div class="row"><div style="flex:1">${bar(mp||0)}</div><b>${mp==null?'—':mp+'%'}</b></div><span class="s">${mg.filter(g=>g.done).length} من ${mg.length} أهداف الشهر</span></div>
+      <div class="hr"></div>
+      <div class="kpi"><span class="l">سنة ${y} <small>· بقي ${yleft} يوم</small></span><div class="row"><div style="flex:1">${bar(yp||0,'var(--gold)')}</div><b>${yp==null?'—':yp+'%'}</b></div><span class="s">متوسط ${yg.length} أهداف سنوية</span></div>
+      <div class="hr"></div><button class="btn sm" data-a="tab" data-id="plans">🗓 فتح الخطط</button></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="ch"><b>🧠 أهم 3 أولويات الآن</b><span class="sp"></span><button class="btn sm g" data-a="tab" data-id="advisor">كل الترتيب ←</button></div>
+      <div class="list">${top.length?top.map((x,n)=>`<div class="prio"><span class="rk">${n+1}</span><div class="tx" style="flex:1;min-width:0"><b>${esc(x.i.title)}</b> ${dtag(x.i.dept)}<div class="mut" style="font-size:.8rem">${x.why.P.slice(0,3).join(' · ')||'—'}</div><small>💵 ${money(x.cost)} · 📈 ${money(x.ret)}/سنة · درجة ${x.score}</small></div><button class="btn sm" data-a="idea-proj" data-id="${x.i.id}">🚀</button></div>`).join(''):'<div class="empty">أضف أفكارًا بتفاصيلها ليقترح المستشار الأولويات</div>'}</div></div>
+    <div class="card"><div class="ch"><b>🔔 تنبيهات وتذكيرات</b></div>
+      <div class="list">${R.length?R.slice(0,8).map(r=>`<div class="alert ${r.lv}" data-a="go" data-id="${esc(r.go)}"><span>${r.i}</span><span>${esc(r.t)}</span></div>`).join(''):'<div class="empty">لا شيء عاجل 🎉</div>'}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="ch"><b>🚀 المشاريع الجارية</b><span class="sp"></span><button class="btn sm p" data-a="proj-new">+ مشروع</button></div>
+    ${act.length||plan.length?`<div class="list">${[...act,...plan].sort((a,b)=>(a.end||'').localeCompare(b.end||'')).slice(0,6).map(p=>`<div class="li clk" data-a="proj-open" data-id="${p.id}"><i class="dot" style="--c:${PST[p.status][1]}"></i><span class="tx"><b>${esc(p.name)}</b><small>${DEPTS[p.dept]?.s||''} · ${PST[p.status][0]} · حتى ${dL(p.end)} ${isLate(p)?'<span class="badge b-bad">متأخر</span>':''}</small></span><div style="width:120px">${bar(prog(p),PST[p.status][1])}</div><b class="num" style="width:42px;text-align:end">${prog(p)}%</b></div>`).join('')}</div>`:'<div class="empty">لا مشاريع جارية</div>'}</div>`;
+};
+
+/* ── 2) بنك الأفكار ── */
+VIEWS.ideas=()=>{
+  const L=advise(),SC=new Map(L.map(x=>[x.i.id,x]));
+  const q=UI.iq.trim().toLowerCase(),tags=[...new Set(DB.ideas.flatMap(i=>i.tags||[]))];
+  let I=DB.ideas.filter(i=>(UI.ishow==='all'||i.status===UI.ishow)&&(UI.idept==='all'||i.dept===UI.idept)&&(!UI.itag||(i.tags||[]).includes(UI.itag))&&(!q||[i.title,i.desc,i.brand,...(i.tags||[])].join(' ').toLowerCase().includes(q)));
+  const sc=i=>{const x=SC.get(i.id);return x&&x.score!=null?x.score:-1};
+  I.sort(UI.isort==='new'?(a,b)=>(b.created||'').localeCompare(a.created||''):UI.isort==='cost'?(a,b)=>N(a.cost)-N(b.cost):UI.isort==='ret'?(a,b)=>N(b.ret)-N(a.ret):(a,b)=>sc(b)-sc(a));
+  const cnt=s=>DB.ideas.filter(i=>s==='all'||i.status===s).length;
+  return `<div class="sec-h"><h2>💡 بنك الأفكار</h2><span class="sp"></span><button class="btn p" data-a="idea-new">+ فكرة بالتفاصيل</button><p>اكتب الفكرة بسطر واحد الآن وأكمل تفاصيلها لاحقًا — المستشار يرتّبها تلقائيًا.</p></div>
+  <form class="qc" id="qc" autocomplete="off"><input id="qc-t" type="text" placeholder="⚡ فكرة سريعة… اكتبها واضغط Enter" aria-label="فكرة سريعة"><select id="qc-d" aria-label="القسم">${DK.map(k=>`<option value="${k}" ${UI.idept===k?'selected':''}>${DEPTS[k].i} ${DEPTS[k].s}</option>`).join('')}</select><button class="btn p">إضافة</button></form>
+  <div class="tools-bar"><input type="search" id="iq" placeholder="🔍 بحث في الأفكار" value="${esc(UI.iq)}">
+    <div class="seg">${[['open','مفتوحة'],['project','مشاريع'],['archived','مؤرشفة'],['all','الكل']].map(([k,n])=>`<button aria-pressed="${UI.ishow===k}" data-a="ui" data-id="ishow:${k}">${n} <small>${cnt(k)}</small></button>`).join('')}</div>
+    <select id="isort" aria-label="الترتيب"><option value="score" ${UI.isort==='score'?'selected':''}>الترتيب: درجة المستشار</option><option value="new" ${UI.isort==='new'?'selected':''}>الأحدث</option><option value="cost" ${UI.isort==='cost'?'selected':''}>الأقل تكلفة</option><option value="ret" ${UI.isort==='ret'?'selected':''}>الأعلى عائدًا</option></select></div>
+  <div class="chips" style="margin-bottom:8px"><button class="chip" aria-pressed="${UI.idept==='all'}" data-a="ui" data-id="idept:all">كل الأقسام</button>${DK.map(k=>`<button class="chip" aria-pressed="${UI.idept===k}" data-a="ui" data-id="idept:${k}">${DEPTS[k].i} ${DEPTS[k].s}</button>`).join('')}</div>
+  ${tags.length?`<div class="chips" style="margin-bottom:14px">${tags.map(t=>`<button class="chip" aria-pressed="${UI.itag===t}" data-a="ui" data-id="itag:${esc(UI.itag===t?'':t)}">#${esc(t)}</button>`).join('')}</div>`:''}
+  ${I.length?`<div class="ideas">${I.map(i=>ideaCard(i,SC.get(i.id))).join('')}</div>`:'<div class="empty">لا توجد أفكار مطابقة</div>'}`;
+};
+function ideaCard(i,x){
+  const inc=!has(i.ret)||!has(i.cost);
+  return `<article class="card idea ${i.status==='archived'?'arch':''}"><div class="ih">${dtag(i.dept)}<span class="tag">${esc(i.brand||'')}</span>${i.status==='project'?'<span class="badge b-ok">🚀 مشروع</span>':''}${inc?'<span class="badge b-warn">أكمل التفاصيل</span>':''}${x&&x.score!=null?`<span class="score" title="درجة الأولوية">${x.score}</span>`:''}</div>
+    <h3>${esc(i.title)}</h3>${i.desc?`<p>${esc(i.desc)}</p>`:''}
+    ${inc?'':`<div class="im"><span>💵 ${money(i.cost)}</span><span>📈 ${money(i.ret)}/سنة</span><span>⏱ ${fmt(i.months||1)} شهر</span></div>
+    <div class="lv"><span>الأثر ${pips(N(i.impact),'var(--acc)')}</span><span>الجهد ${pips(N(i.effort),'var(--warn)')}</span><span>المخاطرة ${pips(N(i.risk),'var(--bad)')}</span></div>`}
+    ${(i.tags||[]).length?`<div class="chips">${i.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="ia"><button class="btn sm" data-a="idea-edit" data-id="${i.id}">✎ ${inc?'إكمال':'تعديل'}</button>${i.status==='open'?`<button class="btn sm" data-a="idea-proj" data-id="${i.id}">🚀 تحويل إلى مشروع</button><button class="btn sm g" data-a="idea-arch" data-id="${i.id}" title="أرشفة">🗄</button>`:i.status==='project'?`<button class="btn sm" data-a="proj-open" data-id="${i.projectId}">فتح المشروع</button>`:`<button class="btn sm" data-a="idea-unarch" data-id="${i.id}">↩ استرجاع</button>`}</div></article>`;
+}
+
+/* ── 3) المستشار الذكي ── */
+VIEWS.advisor=()=>{
+  const L=advise(),S=DB.settings,B=N(S.budget),ok=L.filter(x=>!x.incomplete),inc=L.filter(x=>x.incomplete);
+  const first=ok.find(x=>!x.over)||ok[0],plan=ok.filter(x=>x.inBudget),over=ok.filter(x=>x.over);
+  return `<div class="sec-h"><h2>🧠 المستشار الذكي</h2><p>يرتّب كل الأفكار المفتوحة بمعادلة واضحة، ويعيد الحساب فورًا عند تغيير الميزانية.</p></div>
+  <div class="grid g3">
+    <div class="card span2 hero">${first?`<h2>👈 ابدأ بـ «${esc(first.i.title)}» أولًا</h2><p style="margin:0 0 8px">لأن: ${[...first.why.P].slice(0,4).join('، ')||'أعلى درجة أولوية بين الأفكار'}. تكلفتها ${money(first.cost)} وعائدها المتوقع ${money(first.ret)} خلال سنة${first.cost>0?` (×${fmt(first.ret/first.cost)})`:''}، بمدة ${fmt(first.mo)} شهر.</p><div class="row"><button class="btn p" data-a="idea-proj" data-id="${first.i.id}">🚀 حوّلها إلى مشروع</button><button class="btn" data-a="idea-edit" data-id="${first.i.id}">✎ مراجعة الأرقام</button></div>`:'<h2>أضف أفكارًا بتكلفتها وعائدها ليبدأ المستشار</h2>'}</div>
+    <div class="card"><div class="ch"><b>💼 الميزانية المتاحة الآن</b></div>
+      <div class="row"><input type="text" inputmode="decimal" id="adv-b" value="${B||''}" placeholder="0" style="flex:1;font-size:1.2rem;font-weight:700"><span>${esc(S.cur)}</span></div>
+      <div class="hr"></div>${B?`<small>ضمن هذه الميزانية يمكنك تنفيذ <b>${plan.length}</b> فكرة بمجموع ${money(B-L.left)}، ويتبقى ${money(L.left)}.</small>`:'<small>أدخل الميزانية ليقترح المستشار ما يمكن تنفيذه الآن وينبّه للأفكار الأعلى منها.</small>'}</div>
+  </div>
+  ${B&&plan.length?`<div class="card" style="margin-top:14px"><div class="ch"><b>✅ خطة الميزانية المقترحة</b></div><div class="chips">${plan.map((x,n)=>`<button class="chip" aria-pressed="true" data-a="idea-edit" data-id="${x.i.id}">${n+1}. ${esc(x.i.title)} — ${money(x.cost)}</button>`).join('')}</div></div>`:''}
+  ${over.length&&B?`<div class="card" style="margin-top:14px"><div class="ch"><b>⚠️ أفكار تكلفتها أعلى من الميزانية المتاحة</b></div><div class="list">${over.map(x=>`<div class="alert bad" data-a="idea-edit" data-id="${x.i.id}"><span>💸</span><span><b>${esc(x.i.title)}</b> — ${money(x.cost)} (تحتاج ${money(x.cost-B)} إضافية${N(S.monthly)?` ≈ ${Math.ceil((x.cost-B)/N(S.monthly))} شهر توفير`:''})</span></div>`).join('')}</div></div>`:''}
+  <div class="card" style="margin-top:14px"><div class="ch"><b>🏆 الترتيب الكامل</b><small class="sp"></small><small>${ok.length} فكرة</small></div>
+    <div class="list">${ok.map((x,n)=>`<div class="rk-row"><span class="n">${n+1}</span><div style="min-width:0"><b>${esc(x.i.title)}</b> ${dtag(x.i.dept)} ${x.over?'<span class="badge b-bad">فوق الميزانية</span>':x.inBudget?'<span class="badge b-ok">ضمن الميزانية</span>':''}
+      <ul class="why">${x.why.P.map(t=>`<li class="p">＋ ${esc(t)}</li>`).join('')}${x.why.M.map(t=>`<li class="m">－ ${esc(t)}</li>`).join('')}</ul></div>
+      <div class="rk-side"><div class="row"><div style="flex:1">${bar(x.score,scoreCol(x.score))}</div><b>${x.score}</b></div><small>💵 ${money(x.cost)} · 📈 ${money(x.ret)}</small><small>الأثر ${x.imp} · الجهد ${x.ef} · المخاطرة ${x.rk} · ${fmt(x.mo)} ش</small><button class="btn sm" data-a="idea-proj" data-id="${x.i.id}">🚀 مشروع</button></div></div>`).join('')||'<div class="empty">لا أفكار مكتملة التفاصيل</div>'}</div>
+    ${inc.length?`<div class="hr"></div><small>تحتاج تفاصيل قبل ترتيبها:</small><div class="chips" style="margin-top:6px">${inc.map(x=>`<button class="chip" data-a="idea-edit" data-id="${x.i.id}">✎ ${esc(x.i.title)}</button>`).join('')}</div>`:''}</div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="ch"><b>🧮 كيف تُحسب الدرجة؟</b></div>
+      <div class="formula">(Return × Impact) ÷ (Cost × Effort × Risk) × 1/(1 + k × Months)</div>
+      <p style="font-size:.86rem;margin:10px 0">(العائد المتوقع خلال سنة × الأثر الاستراتيجي) ÷ (التكلفة × الجهد × المخاطرة)، مضروبة في وزن المدة. ثم تُحوَّل لدرجة من 100 مقارنة بأفضل فكرة.</p>
+      <div class="grid g2"><label class="fl"><span>معامل المدة k <small>(0 = تجاهل المدة)</small></span><input type="text" inputmode="decimal" id="adv-w" value="${S.durW}"></label><label class="fl"><span>أقل تكلفة محسوبة <small>(للأفكار المجانية)</small></span><input type="text" inputmode="decimal" id="adv-min" value="${S.minCost}"></label></div></div>
+    <div class="card"><div class="ch"><b>🤖 تحليل أعمق بالذكاء الاصطناعي</b></div>
+      <p style="font-size:.86rem;margin:0 0 10px">يجهّز وصفًا كاملًا لأفكارك ومشاريعك وميزانيتك، انسخه والصقه في Claude لتحصل على تحليل وخطة 90 يومًا. (لا تُرسل أي بيانات تلقائيًا.)</p>
+      <div class="row"><button class="btn p" data-a="ai-copy">📋 نسخ التحليل</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">فتح Claude ↗</a></div></div>
+  </div>`;
+};
+function aiPrompt(){
+  const L=advise(),S=DB.settings;
+  return [`أنا صاحب بزنس تصوير وفيديو في البحرين بثلاثة براندات: ${S.brands.join('، ')}.`,`الميزانية المتاحة الآن: ${fmt(S.budget)} ${S.cur}، وأستطيع توفير ${fmt(S.monthly)} ${S.cur} شهريًا للتطوير.`,'',
+    'الأفكار (التكلفة، العائد المتوقع خلال سنة، الأثر/الجهد/المخاطرة من 5، المدة بالأشهر، درجة الأولوية عندي):',
+    ...L.map((x,n)=>`${n+1}. ${x.i.title} [${DEPTS[x.i.dept]?.s}، ${x.i.brand}]${x.incomplete?' — بدون تفاصيل':` — تكلفة ${fmt(x.cost)}، عائد ${fmt(x.ret)}، أثر ${x.imp}، جهد ${x.ef}، مخاطرة ${x.rk}، ${fmt(x.mo)} شهر، درجة ${x.score}`}${x.i.desc?' — '+x.i.desc:''}`),'',
+    'المشاريع الحالية:',...DB.projects.filter(p=>p.status!=='done').map(p=>`- ${p.name} (${PST[p.status][0]}، إنجاز ${prog(p)}%، تكلفة ${fmt(pCost(p))}، عائد شهري ${fmt(p.ret)})`),'',
+    `صحة البزنس هذا الشهر: ${health(curYM())??'—'}/100.`,'',
+    'المطلوب: رتّب الأولويات بعد مراجعة أرقامي (هل هي واقعية لسوق البحرين؟)، اذكر المخاطر والفرص التي فاتتني، واقترح خطة تنفيذ لـ90 يومًا بخطوات أسبوعية وميزانية لكل خطوة.'].join('\n');
+}
+
+/* ── 4) المشاريع ── */
+VIEWS.projects=()=>{
+  const P=DB.projects.filter(p=>UI.pdept==='all'||p.dept===UI.pdept),v=UI.pview;
+  const head=`<div class="sec-h"><h2>🚀 المشاريع</h2><span class="sp"></span><button class="btn p" data-a="proj-new">+ مشروع</button><p>اسحب البطاقات بين الأعمدة لتغيير الحالة (على الجوال: من القائمة داخل البطاقة).</p></div>
+  <div class="tools-bar"><div class="seg">${[['kanban','▦ كانبان'],['list','☰ القائمة'],['timeline','📅 الخارطة الزمنية']].map(([k,n])=>`<button aria-pressed="${v===k}" data-a="ui" data-id="pview:${k}">${n}</button>`).join('')}</div>
+    <div class="chips"><button class="chip" aria-pressed="${UI.pdept==='all'}" data-a="ui" data-id="pdept:all">الكل</button>${DK.map(k=>`<button class="chip" aria-pressed="${UI.pdept===k}" data-a="ui" data-id="pdept:${k}">${DEPTS[k].i} ${DEPTS[k].s}</button>`).join('')}</div>
+    <span class="sp" style="flex:1"></span><small>الإجمالي: ${money(sum(P,pCost))} · عائد شهري ${money(sum(P,p=>p.ret))}</small></div>`;
+  if(v==='list')return head+`<div class="card tw"><table class="t"><thead><tr><th>المشروع</th><th>القسم</th><th>الحالة</th><th>الإنجاز</th><th>التكلفة</th><th>عائد شهري</th><th>الاسترداد</th><th>الفترة</th></tr></thead><tbody>${P.map(p=>{const pb=payback(p);return `<tr class="clk" data-a="proj-open" data-id="${p.id}"><td><b>${esc(p.name)}</b> ${isLate(p)?'<span class="badge b-bad">متأخر</span>':''}<br><small>${esc(p.brand||'')}</small></td><td>${dtag(p.dept)}</td><td><span class="badge" style="color:${PST[p.status][1]};background:color-mix(in srgb,${PST[p.status][1]} 14%,transparent)">${PST[p.status][0]}</span></td><td style="min-width:110px"><div class="row">${bar(prog(p))}<small>${prog(p)}%</small></div></td><td class="num">${money(pCost(p))}</td><td class="num">${N(p.ret)?money(p.ret):'—'}</td><td>${pb==null?'—':fmt(pb)+' ش'}</td><td><small>${dL(p.start)}<br>${dL(p.end)}</small></td></tr>`}).join('')||'<tr><td colspan="8"><div class="empty">لا مشاريع</div></td></tr>'}</tbody></table></div>`;
+  if(v==='timeline'){
+    const y=UI.ty,ys=[...new Set([String(new Date().getFullYear()),...DB.projects.flatMap(p=>[(p.start||'').slice(0,4),(p.end||'').slice(0,4)])].filter(Boolean))].sort();
+    const frac=d=>{const[yy,mm,dd]=d.split('-').map(Number);if(yy<+y)return 0;if(yy>+y)return 1;return(mm-1+(dd-1)/new Date(yy,mm,0).getDate())/12};
+    const T=P.filter(p=>p.start&&p.end&&p.start.slice(0,4)<=y&&p.end.slice(0,4)>=y).sort((a,b)=>a.start.localeCompare(b.start));
+    const now=TODAY().slice(0,4)===y?frac(TODAY()):null;
+    return head+`<div class="card"><div class="ch"><b>📅 خارطة ${y}</b><span class="sp"></span><div class="seg">${ys.map(k=>`<button aria-pressed="${k===y}" data-a="ui" data-id="ty:${k}">${k}</button>`).join('')}</div></div>
+      <div class="tl"><div class="tl-in"><div class="tl-h"><span></span><div class="tl-m">${MON.map(m=>`<span>${m.slice(0,3)}</span>`).join('')}</div></div>
+      ${T.map(p=>{const a=frac(p.start),b=Math.max(frac(p.end),a+.012),c=PST[p.status][1];return `<div class="tl-r"><span class="nm" data-a="proj-open" data-id="${p.id}" title="${esc(p.name)}">${dtag(p.dept)} ${esc(p.name)}</span><div class="tl-track"><div class="tl-bar" style="--c:${c};inset-inline-start:${(a*100).toFixed(2)}%;width:${((b-a)*100).toFixed(2)}%" data-a="proj-open" data-id="${p.id}" title="${esc(p.name)} — ${dL(p.start)} → ${dL(p.end)} · ${prog(p)}%"><i style="width:${prog(p)}%"></i><span>${prog(p)}%</span></div>${now!=null?`<div class="tl-now" style="inset-inline-start:${(now*100).toFixed(2)}%" title="اليوم"></div>`:''}</div></div>`}).join('')||'<div class="empty">لا مشاريع في هذه السنة</div>'}
+      </div></div><div class="row" style="margin-top:10px">${Object.keys(PST).map(k=>`<span class="row" style="gap:4px;font-size:.78rem"><i class="dot" style="--c:${PST[k][1]}"></i>${PST[k][0]}</span>`).join('')}<span class="row" style="gap:4px;font-size:.78rem"><i style="width:2px;height:12px;background:var(--bad)"></i>اليوم</span></div></div>`;
+  }
+  return head+`<div class="kb">${Object.keys(PST).map(s=>{const C=P.filter(p=>p.status===s);return `<section class="kc" data-drop="${s}" aria-label="${PST[s][0]}"><h4><i class="dot" style="--c:${PST[s][1]}"></i>${PST[s][0]}<small>${C.length}</small></h4>
+    ${C.map(p=>`<div class="pc" draggable="true" data-a="proj-open" data-id="${p.id}"><b>${esc(p.name)}</b><div class="row">${dtag(p.dept)}${isLate(p)?'<span class="badge b-bad">متأخر</span>':''}</div><div class="row"><div style="flex:1">${bar(prog(p),PST[s][1])}</div><small>${prog(p)}%</small></div><div class="pm"><span>💵 ${money(pCost(p))}</span><span>📅 ${dL(p.end)}</span></div>${p.tasks.length?`<small>✅ ${p.tasks.filter(t=>t.done).length}/${p.tasks.length} مهام</small>`:''}
+      <select data-st="${p.id}" aria-label="نقل إلى">${Object.keys(PST).map(k=>`<option value="${k}" ${k===s?'selected':''}>نقل إلى: ${PST[k][0]}</option>`).join('')}</select></div>`).join('')}
+    <button class="btn sm g" data-a="proj-new" data-id="${s}" style="margin-top:auto">+ إضافة</button></section>`}).join('')}</div>`;
+};
+// السحب والإفلات (سطح المكتب)
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pc');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move';c.classList.add('drag')});
+document.addEventListener('dragend',e=>{const c=e.target.closest&&e.target.closest('.pc');if(c)c.classList.remove('drag');$$('.kc.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{const k=e.target.closest&&e.target.closest('.kc');if(!k)return;e.preventDefault();$$('.kc.over').forEach(x=>x!==k&&x.classList.remove('over'));k.classList.add('over')});
+document.addEventListener('drop',e=>{const k=e.target.closest&&e.target.closest('.kc');if(!k)return;e.preventDefault();k.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(id)setStatus(id,k.dataset.drop)});
+
+/* ── 5) الخطط ── */
+VIEWS.plans=()=>{
+  const y=UI.py,ym=UI.pm,G=DB.goals.filter(g=>g.year==y),M=DB.mgoals.filter(g=>g.ym===ym),rv=DB.reviews[ym]||{};
+  const years=[...new Set([String(new Date().getFullYear()),String(new Date().getFullYear()+1),...DB.goals.map(g=>String(g.year))])].sort();
+  const pastR=Object.keys(DB.reviews).filter(k=>DB.reviews[k].closed&&k!==ym).sort().reverse();
+  return `<div class="sec-h"><h2>🗓 الخطط</h2><p>الخطة السنوية = أهداف كبرى بمؤشرات قياس · الخطة الشهرية = خطوات هذا الشهر نحوها · المراجعة = ماذا تعلّمنا.</p></div>
+  <div class="card"><div class="ch"><b>🎯 الخطة السنوية</b><div class="seg">${years.map(k=>`<button aria-pressed="${k===y}" data-a="ui" data-id="py:${k}">${k}</button>`).join('')}</div><span class="sp"></span><small>الإنجاز ${G.length?Math.round(avg(G.map(goalPct)))+'%':'—'}</small><button class="btn sm p" data-a="goal-new">+ هدف سنوي</button></div>
+    <div class="grid g2">${DK.map(k=>{const D=G.filter(g=>g.dept===k);return `<div><div class="row" style="margin-bottom:8px">${dtag(k)}<small>${D.length?Math.round(avg(D.map(goalPct)))+'%':''}</small><span class="sp" style="flex:1"></span><button class="btn sm g" data-a="goal-new" data-id="${k}">+</button></div><div class="list">${D.map(g=>`<div class="li"><div class="tx clk" data-a="goal-edit" data-id="${g.id}"><b>${esc(g.title)}</b><small>${esc(g.kpi||'')} ${g.unit?'· '+esc(g.unit):''}</small><div class="row" style="margin-top:4px"><div style="flex:1">${bar(goalPct(g),DEPTS[k].c)}</div><small>${Math.round(goalPct(g))}%</small></div></div><div style="text-align:center"><input class="in" type="text" inputmode="decimal" data-in="goal:${g.id}" value="${N(g.current)}" aria-label="المحقق"><small style="display:block">من ${fmt(g.target)}</small></div></div>`).join('')||'<div class="empty">لا أهداف</div>'}</div></div>`}).join('')}</div></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="ch"><button class="btn sm g" data-a="ui" data-id="pm:${addM(ym,-1)}" aria-label="الشهر السابق">→</button><b>📅 خطة ${ymL(ym)}</b><button class="btn sm g" data-a="ui" data-id="pm:${addM(ym,1)}" aria-label="الشهر التالي">←</button><span class="sp"></span><small>${M.filter(g=>g.done).length}/${M.length}</small></div>
+      <div class="list">${M.map(g=>{const pg=g.goalId&&DB.goals.find(x=>x.id===g.goalId);return `<div class="li"><button class="chk ${g.done?'on':''}" data-a="mg-toggle" data-id="${g.id}" aria-label="تم">${g.done?'✓':''}</button><div class="tx clk" data-a="mg-edit" data-id="${g.id}"><b class="${g.done?'done-t':''}">${esc(g.title)}</b><small>${DEPTS[g.dept]?.s||''}${pg?' · ↖ '+esc(pg.title):''}</small></div></div>`}).join('')||'<div class="empty">لا أهداف لهذا الشهر بعد</div>'}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm p" data-a="mg-new">+ هدف للشهر</button><button class="btn sm" data-a="mg-suggest">↳ اقترح من الخطة السنوية</button></div></div>
+    <div class="card"><div class="ch"><b>📝 مراجعة نهاية ${ymL(ym)}</b><span class="sp"></span>${rv.closed?`<span class="badge b-ok">مُغلقة ${dL(rv.closed)}</span>`:''}</div>
+      <div class="fg">${[['done','✅ ماذا تحقق'],['miss','❌ ماذا لم يتحقق'],['lessons','💡 الدروس المستفادة'],['next','🔧 تعديل الخطة القادمة']].map(([k,l])=>`<label class="fl full"><span>${l}</span><textarea rows="2" data-rv="${k}">${esc(rv[k]||'')}</textarea></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-a="rv-fill">✨ املأ من أهداف الشهر</button><button class="btn sm p" data-a="rv-close">${rv.closed?'تحديث المراجعة':'✓ إغلاق الشهر'}</button></div>
+      ${pastR.length?`<details style="margin-top:12px"><summary class="mut" style="cursor:pointer">المراجعات السابقة (${pastR.length})</summary><div class="list" style="margin-top:8px">${pastR.map(k=>`<div class="li clk" data-a="ui" data-id="pm:${k}"><span class="tx"><b>${ymL(k)}</b><small>${esc((DB.reviews[k].lessons||DB.reviews[k].done||'').slice(0,110))}</small></span></div>`).join('')}</div></details>`:''}</div>
+  </div>`;
+};
+
+/* ── 6) الأقسام الأربعة ── */
+VIEWS.depts=()=>{
+  const k=DEPTS[UI.dept]?UI.dept:'biz',D=DEPTS[k],ym=curYM(),y=ym.slice(0,4),s=deptScore(k,ym),L=advise(),SC=new Map(L.map(x=>[x.i.id,x]));
+  const G=DB.goals.filter(g=>g.dept===k&&g.year==y),M=DB.mgoals.filter(g=>g.dept===k&&g.ym===ym),K=DB.kpis.filter(x=>x.dept===k),PR=DB.projects.filter(p=>p.dept===k);
+  const I=DB.ideas.filter(i=>i.dept===k&&i.status==='open').sort((a,b)=>((SC.get(b.id)||{}).score??-1)-((SC.get(a.id)||{}).score??-1));
+  const al=N(DB.settings.alloc[k]),sp=spent(k,...monthRange(ym)),pm=addM(ym,-1);
+  return `<div class="chips" style="margin-bottom:14px">${DK.map(d=>`<button class="chip" aria-pressed="${d===k}" data-a="ui" data-id="dept:${d}" style="${d===k?`border-color:${DEPTS[d].c};color:${DEPTS[d].c}`:''}">${DEPTS[d].i} ${DEPTS[d].n}</button>`).join('')}</div>
+  <div class="card" style="border-top:4px solid ${D.c}"><div class="health"><div class="ring sm" style="--v:${s||0};--c:${D.c}"><div><b>${s==null?'—':s}</b></div></div><div style="flex:1;min-width:200px"><h2 style="font-size:1.2rem">${D.i} ${D.n}</h2><small>${D.d}</small></div>
+    <div class="kpi" style="min-width:180px"><span class="l">ميزانية ${ymL(ym)}</span><span class="num"><b>${money(sp)}</b> <small>من ${al?money(al):'— (حدّدها في الإعدادات)'}</small></span>${al?bar(100*sp/al,sp>al?'var(--bad)':D.c):''}</div></div></div>
+  ${k==='buy'?purchasesH():''}
+  ${k==='sales'?revenueH(y):''}
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="ch"><b>🎯 الأهداف</b><span class="sp"></span><button class="btn sm g" data-a="goal-new" data-id="${k}">+ سنوي</button><button class="btn sm g" data-a="mg-new" data-id="${k}">+ للشهر</button></div>
+      <small>سنة ${y}</small><div class="list" style="margin:6px 0 12px">${G.map(g=>`<div class="li clk" data-a="goal-edit" data-id="${g.id}"><span class="tx"><b>${esc(g.title)}</b><small>${fmt(g.current)} من ${fmt(g.target)} ${esc(g.unit||'')}</small></span><div style="width:90px">${bar(goalPct(g),D.c)}</div><small>${Math.round(goalPct(g))}%</small></div>`).join('')||'<div class="empty">لا أهداف سنوية</div>'}</div>
+      <small>${ymL(ym)}</small><div class="list" style="margin-top:6px">${M.map(g=>`<div class="li"><button class="chk ${g.done?'on':''}" data-a="mg-toggle" data-id="${g.id}" aria-label="تم">${g.done?'✓':''}</button><span class="tx ${g.done?'done-t':''}">${esc(g.title)}</span></div>`).join('')||'<div class="empty">لا أهداف لهذا الشهر</div>'}</div></div>
+    <div class="card"><div class="ch"><b>📏 مؤشرات الأداء (KPIs)</b><span class="sp"></span><button class="btn sm g" data-a="kpi-new" data-id="${k}">+ مؤشر</button></div>
+      <div class="tw"><table class="t"><thead><tr><th>المؤشر</th><th>${MON[+pm.slice(5)-1]}</th><th>${MON[+ym.slice(5)-1]}</th><th>المستهدف</th><th></th></tr></thead><tbody>
+      ${k==='sales'?salesAuto(ym):''}
+      ${K.map(x=>{const v=kpiPct(x,ym);return `<tr><td class="clk" data-a="kpi-edit" data-id="${x.id}"><b>${esc(x.n)}</b><br><small>${esc(x.unit||'')}${x.lo?' · الأقل أفضل':''}</small></td><td class="num mut">${has(x.vals[pm])?fmt(x.vals[pm]):'—'}</td><td><input class="in" type="text" inputmode="decimal" data-in="kpi:${x.id}:${ym}" value="${has(x.vals[ym])?x.vals[ym]:''}" placeholder="—" aria-label="قيمة الشهر"></td><td class="num">${fmt(x.target)}</td><td style="min-width:70px">${v==null?'':bar(v,v>=100?'var(--acc)':v>=60?D.c:'var(--warn)')}</td></tr>`}).join('')}
+      </tbody></table></div>${!K.length&&k!=='sales'?'<div class="empty">أضف مؤشرات تقيس تطوّر القسم شهريًا</div>':''}</div>
+    <div class="card"><div class="ch"><b>💡 أفكار القسم</b><small>حسب المستشار</small><span class="sp"></span><button class="btn sm g" data-a="idea-new" data-id="${k}">+ فكرة</button></div>
+      <div class="list">${I.slice(0,6).map(i=>{const x=SC.get(i.id);return `<div class="li clk" data-a="idea-edit" data-id="${i.id}"><span class="tx"><b>${esc(i.title)}</b><small>${has(i.cost)?money(i.cost)+' · '+money(i.ret)+'/سنة':'تحتاج تفاصيل'}</small></span>${x&&x.score!=null?`<span class="score">${x.score}</span>`:''}</div>`}).join('')||'<div class="empty">لا أفكار مفتوحة</div>'}</div></div>
+    <div class="card"><div class="ch"><b>🚀 مشاريع القسم</b><span class="sp"></span><button class="btn sm g" data-a="proj-new" data-id="dept:${k}">+ مشروع</button></div>
+      <div class="list">${PR.map(p=>`<div class="li clk" data-a="proj-open" data-id="${p.id}"><i class="dot" style="--c:${PST[p.status][1]}"></i><span class="tx"><b>${esc(p.name)}</b><small>${PST[p.status][0]} · ${money(pCost(p))} ${isLate(p)?'· <span class="badge b-bad">متأخر</span>':''}</small></span><div style="width:80px">${bar(prog(p),D.c)}</div></div>`).join('')||'<div class="empty">لا مشاريع</div>'}</div></div>
+  </div>`;
+};
+function salesAuto(ym){
+  const L=linked(),pm=addM(ym,-1),r=revOf(ym),rp=revOf(pm),aov=k=>L.cnt[k]?L.rev[k]/L.cnt[k]:null;
+  const yg=DB.goals.find(g=>g.dept==='sales'&&g.year==ym.slice(0,4)&&/إيراد/.test(g.title+g.kpi)),tgt=yg?N(yg.target)/12:0;
+  const rows=[[`الإيرادات <span class="badge b-info" title="${r.src==='inv'?'من فواتير لوحة التحكم':'إدخال يدوي في جدول الإيرادات'}">${r.src==='inv'?'🔗 الفواتير':'✎ يدوي'}</span>`,rp.v,r.v,tgt]];
+  if(L.has){rows.push(['متوسط قيمة الطلب <span class="badge b-info">🔗</span>',aov(pm),aov(ym),null],['عدد الفواتير <span class="badge b-info">🔗</span>',L.cnt[pm]||0,L.cnt[ym]||0,null]);if(Object.keys(L.ses).length)rows.push(['جلسات التصوير <span class="badge b-info">🔗</span>',L.ses[pm]||0,L.ses[ym]||0,null])}
+  return rows.map(([n,a,b,t])=>`<tr><td>${n}</td><td class="num mut">${a==null?'—':fmt(a)}</td><td class="num"><b>${b==null?'—':fmt(b)}</b></td><td class="num">${t?fmt(t):'—'}</td><td>${t&&b!=null?bar(100*b/t):''}</td></tr>`).join('');
+}
+function revenueH(y){
+  const L=linked();
+  return `<div class="card" style="margin-top:14px"><div class="ch"><b>💵 الإيرادات الشهرية ${y}</b><span class="sp"></span><small>${L.has?'🔗 الأشهر التي فيها فواتير تُقرأ من لوحة التحكم تلقائيًا':'أدخلها يدويًا (أو تُقرأ من الفواتير إن وُجدت)'}</small></div>
+  <div class="grid g4" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px">${MON.map((m,i)=>{const k=y+'-'+pad(i+1),r=revOf(k);return `<label class="fl"><span>${m}</span>${r.src==='inv'?`<div class="li" style="padding:6px 10px"><b class="num">${fmt(r.v)}</b><small>🔗</small></div>`:`<input type="text" inputmode="decimal" data-in="rev:${k}" value="${has(DB.revenue[k])?DB.revenue[k]:''}" placeholder="—">`}</label>`}).join('')}</div>
+  <small>المجموع: <b>${money(sum(MON.map((m,i)=>revOf(y+'-'+pad(i+1)).v||0)))}</b></small></div>`;
+}
+function purchasesH(){
+  const P=DB.purchases.slice().sort((a,b)=>(a.status==='bought')-(b.status==='bought')||N(a.priority)-N(b.priority)),need=P.filter(p=>p.status!=='bought'),y=String(new Date().getFullYear());
+  return `<div class="card" style="margin-top:14px"><div class="ch"><b>🛒 قائمة المشتريات</b><small>مطلوب ${money(sum(need,p=>p.price))} · اشتُري هذه السنة ${money(sum(P.filter(p=>p.status==='bought'&&(p.date||'').startsWith(y)),p=>p.price))}</small><span class="sp"></span><button class="btn sm" data-a="tool" data-id="equipment">⏱ متى أشتري؟</button><button class="btn sm p" data-a="pur-new">+ إضافة</button></div>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>المعدة</th><th>الأولوية</th><th>السعر</th><th>المورد</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>${P.map(p=>`<tr><td><button class="chk ${p.status==='bought'?'on':''}" data-a="pur-toggle" data-id="${p.id}" aria-label="تم الشراء">${p.status==='bought'?'✓':''}</button></td><td class="clk" data-a="pur-edit" data-id="${p.id}"><b class="${p.status==='bought'?'done-t':''}">${esc(p.item)}</b><br><small>${esc(p.brand||'')}</small></td><td><span class="badge ${(PRIO[p.priority]||PRIO[2])[1]}">${(PRIO[p.priority]||PRIO[2])[0]}</span></td><td class="num">${money(p.price)}</td><td><small>${esc(p.vendor||'—')}</small></td><td><small>${dL(p.date)}</small></td><td>${p.status==='bought'?'<span class="badge b-ok">تم الشراء</span>':'<span class="badge b-warn">مطلوب</span>'}</td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">لا مشتريات</div></td></tr>'}</tbody></table></div></div>`;
+}
+
+/* ── 7) التقارير ── */
+function period(){if(UI.rt==='year'){const[a,b]=yearRange(UI.ry);return{a,b,lbl:'سنة '+UI.ry,months:MON.map((m,i)=>UI.ry+'-'+pad(i+1)),ym:UI.ry===TODAY().slice(0,4)?curYM():UI.ry+'-12'}}const[a,b]=monthRange(UI.rm);return{a,b,lbl:ymL(UI.rm),months:[UI.rm],ym:UI.rm}}
+VIEWS.reports=()=>{
+  const P=period(),L=advise(),H=health(P.ym),years=[...new Set([String(new Date().getFullYear()-1),String(new Date().getFullYear()),String(new Date().getFullYear()+1)])];
+  const done=DB.projects.filter(p=>p.status==='done'&&inR(p.doneAt||p.end,P.a,P.b)),late=DB.projects.filter(isLate),active=DB.projects.filter(p=>p.status==='doing');
+  const newIdeas=DB.ideas.filter(i=>inR(i.created,P.a,P.b)).length;
+  const exp=sum(DB.expenses.filter(x=>inR(x.date,P.a,P.b)),x=>x.amount),pur=sum(DB.purchases.filter(p=>p.status==='bought'&&inR(p.date,P.a,P.b)),p=>p.price),budget=sum(DK.map(k=>N(DB.settings.alloc[k])))*P.months.length;
+  const rev=sum(P.months.map(m=>revOf(m).v||0)),prevMonths=P.months.map(m=>addM(m,-P.months.length)),prev=sum(prevMonths.map(m=>revOf(m).v||0));
+  const goals=UI.rt==='year'?DB.goals.filter(g=>g.year==UI.ry):DB.mgoals.filter(g=>g.ym===UI.rm),gp=goals.length?Math.round(UI.rt==='year'?avg(goals.map(goalPct)):100*goals.filter(g=>g.done).length/goals.length):null;
+  const recs=[];L.filter(x=>!x.incomplete&&!x.over).slice(0,3).forEach(x=>recs.push(`ابدأ أو أكمل «${x.i.title}» — ${x.why.P.slice(0,2).join('، ')||'أولوية عالية'}.`));
+  DK.forEach(k=>{const s=deptScore(k,P.ym);if(s!=null&&s<50)recs.push(`قسم ${DEPTS[k].s} أداؤه ${s}/100 — راجع أهدافه ومؤشراته الشهر القادم.`);const a=N(DB.settings.alloc[k])*P.months.length;if(a&&spent(k,P.a,P.b)>a)recs.push(`تجاوز ${DEPTS[k].s} ميزانيته — راجع مصروفاته.`)});
+  if(late.length)recs.push(`أعد جدولة ${late.length} مشروع متأخر أو قسّمها لمهام أصغر.`);
+  const revCh=prev?Math.round(100*(rev-prev)/prev):null;
+  return `<div class="sec-h no-print"><h2>📑 التقارير</h2><span class="sp"></span><div class="seg"><button aria-pressed="${UI.rt==='month'}" data-a="ui" data-id="rt:month">شهري</button><button aria-pressed="${UI.rt==='year'}" data-a="ui" data-id="rt:year">سنوي</button></div>
+    ${UI.rt==='month'?`<input type="month" id="rm" value="${UI.rm}" style="width:auto">`:`<div class="seg">${years.map(k=>`<button aria-pressed="${k===UI.ry}" data-a="ui" data-id="ry:${k}">${k}</button>`).join('')}</div>`}
+    <button class="btn p" data-a="print">🖨 طباعة / PDF</button></div>
+  <div class="rep">
+    <div class="card"><div class="ch"><h2>تقرير التطوير — ${P.lbl}</h2><span class="sp"></span><small>أُعدّ في ${dL(TODAY())}</small></div>
+      <div class="grid g4"><div class="kpi"><span class="l">صحة البزنس</span><span class="v" style="color:${scoreCol(H)}">${H??'—'}</span><span class="s">${scoreTxt(H)}</span></div>
+        <div class="kpi"><span class="l">الإيرادات</span><span class="v num">${money(rev)}</span><span class="s">${revCh==null?'':(revCh>=0?'▲ ':'▼ ')+Math.abs(revCh)+'% عن الفترة السابقة'}</span></div>
+        <div class="kpi"><span class="l">إنجاز الأهداف</span><span class="v">${gp==null?'—':gp+'%'}</span><span class="s">${goals.length} هدف</span></div>
+        <div class="kpi"><span class="l">المصروف / الميزانية</span><span class="v num">${money(exp+pur)}</span><span class="s">من ${budget?money(budget):'—'}</span></div></div>
+      <div class="hr"></div><h3 style="font-size:1rem;margin-bottom:6px">📌 الملخص التنفيذي</h3>
+      <p style="margin:0">خلال ${P.lbl} كانت صحة البزنس ${H==null?'غير محسوبة بعد':`<b>${H}/100 (${scoreTxt(H)})</b>`}. اكتمل <b>${done.length}</b> مشروع، ويجري العمل على <b>${active.length}</b>${late.length?`، و<b style="color:var(--bad)">${late.length} متأخر</b>`:''}. أُضيفت ${newIdeas} فكرة جديدة. ${rev?`بلغت الإيرادات ${money(rev)}${revCh!=null?` (${revCh>=0?'نمو':'تراجع'} ${Math.abs(revCh)}%)`:''}. `:''}الصرف على التطوير ${money(exp+pur)}${budget?` من ميزانية ${money(budget)} (${Math.round(100*(exp+pur)/budget)}%)`:''}.${gp!=null?` تحقق ${gp}% من أهداف ${UI.rt==='year'?'السنة':'الشهر'}.`:''}</p></div>
+    <div class="card" style="margin-top:14px"><div class="ch"><b>🧩 أداء الأقسام مقابل الأهداف</b></div><div class="tw"><table class="t"><thead><tr><th>القسم</th><th>الأهداف</th><th>المؤشرات</th><th>المشاريع</th><th>المصروف / الميزانية</th><th>التقييم</th></tr></thead><tbody>
+      ${DK.map(k=>{const G=UI.rt==='year'?DB.goals.filter(g=>g.dept===k&&g.year==UI.ry):DB.mgoals.filter(g=>g.dept===k&&g.ym===UI.rm),g=G.length?Math.round(UI.rt==='year'?avg(G.map(goalPct)):100*G.filter(x=>x.done).length/G.length):null;
+        const kv=DB.kpis.filter(x=>x.dept===k).flatMap(x=>P.months.map(m=>kpiPct(x,m))).filter(v=>v!=null),kp=kv.length?Math.round(avg(kv)):null,pp=DB.projects.filter(p=>p.dept===k),a=N(DB.settings.alloc[k])*P.months.length,s=spent(k,P.a,P.b),sc=deptScore(k,P.ym);
+        return `<tr><td>${dtag(k)}</td><td>${g==null?'—':g+'%'}</td><td>${kp==null?'—':kp+'%'}</td><td>${pp.filter(p=>p.status==='done').length}/${pp.length}</td><td class="num" style="${a&&s>a?'color:var(--bad)':''}">${money(s)} / ${a?money(a):'—'}</td><td><b style="color:${scoreCol(sc)}">${sc??'—'}</b></td></tr>`}).join('')}</tbody></table></div></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><div class="ch"><b>✅ المشاريع المنجزة</b></div><div class="list">${done.map(p=>`<div class="li"><span class="tx"><b>${esc(p.name)}</b><small>${DEPTS[p.dept]?.s} · ${money(pCost(p))} · ${dL(p.doneAt||p.end)}</small></span></div>`).join('')||'<div class="empty">لا مشاريع منجزة في الفترة</div>'}</div></div>
+      <div class="card"><div class="ch"><b>⏰ المشاريع المتأخرة</b></div><div class="list">${late.map(p=>`<div class="li"><span class="tx"><b>${esc(p.name)}</b><small>كان موعدها ${dL(p.end)} · الإنجاز ${prog(p)}%</small></span></div>`).join('')||'<div class="empty">لا مشاريع متأخرة 🎉</div>'}</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><div class="ch"><b>💵 المصروفات والمشتريات مقابل الميزانية</b></div><div class="res">${DK.map(k=>{const a=N(DB.settings.alloc[k])*P.months.length,s=spent(k,P.a,P.b);return `<div class="rr"><span>${DEPTS[k].i} ${DEPTS[k].s}</span><span style="flex:1;max-width:45%">${bar(a?100*s/a:0,a&&s>a?'var(--bad)':DEPTS[k].c)}</span><b>${money(s)}${a?' / '+money(a):''}</b></div>`}).join('')}<div class="rr"><span>المشتريات المنفذة</span><b>${money(pur)}</b></div><div class="rr"><span>المصروفات الأخرى</span><b>${money(exp)}</b></div></div></div>
+      <div class="card"><div class="ch"><b>🧠 توصيات المستشار للفترة القادمة</b></div><ol style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px">${recs.map(r=>`<li>${esc(r)}</li>`).join('')||'<li>استمر — لا توصيات عاجلة.</li>'}</ol></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><div class="ch"><b>التكلفة حسب القسم</b></div><div class="chart-box"><canvas id="c1" aria-label="التكلفة حسب القسم"></canvas></div></div>
+      <div class="card"><div class="ch"><b>تقدّم المشاريع</b></div><div class="chart-box"><canvas id="c2" aria-label="تقدم المشاريع"></canvas></div></div>
+      <div class="card"><div class="ch"><b>الإيرادات عبر الشهور</b></div><div class="chart-box"><canvas id="c3" aria-label="الإيرادات"></canvas></div></div>
+    </div>
+  </div>`;
+};
+let CH=[];
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function drawCharts(tries){
+  CH.forEach(c=>c.destroy());CH=[];
+  if(!window.Chart){if((tries||0)<30)setTimeout(()=>{if(UI.tab==='reports')drawCharts((tries||0)+1)},300);else $$('.chart-box').forEach(b=>b.innerHTML='<div class="empty">تعذّر تحميل الرسوم البيانية (لا اتصال)</div>');return}
+  const tx=cssv('--muted'),ln=cssv('--line');Chart.defaults.font.family="'IBM Plex Sans Arabic',Tahoma,sans-serif";Chart.defaults.color=tx;
+  const y=UI.rt==='year'?UI.ry:UI.rm.slice(0,4);
+  const c1=$('#c1');if(c1){const v=DK.map(k=>sum(DB.projects.filter(p=>p.dept===k&&p.status!=='hold'),pCost)+(k==='buy'?sum(DB.purchases,p=>p.price):0));
+    CH.push(new Chart(c1,{type:'doughnut',data:{labels:DK.map(k=>DEPTS[k].s),datasets:[{data:v,backgroundColor:DK.map(k=>DEPTS[k].c),borderWidth:2,borderColor:cssv('--card')}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',rtl:true},tooltip:{callbacks:{label:c=>c.label+': '+money(c.raw)}}}}}))}
+  const c2=$('#c2');if(c2){const P=DB.projects.filter(p=>p.status!=='hold');
+    CH.push(new Chart(c2,{type:'bar',data:{labels:P.map(p=>p.name.length>22?p.name.slice(0,21)+'…':p.name),datasets:[{data:P.map(prog),backgroundColor:P.map(p=>PST[p.status][1]),borderRadius:6}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{max:100,reverse:true,grid:{color:ln},ticks:{callback:v=>v+'%'}},y:{position:'right',grid:{display:false}}},plugins:{legend:{display:false}}}}))}
+  const c3=$('#c3');if(c3){const ms=MON.map((m,i)=>y+'-'+pad(i+1)),v=ms.map(m=>revOf(m).v),g=DB.goals.find(x=>x.dept==='sales'&&x.year==y&&/إيراد/.test(x.title+x.kpi));
+    const ds=[{label:'الإيرادات',data:v,borderColor:DEPTS.sales.c,backgroundColor:DEPTS.sales.c+'33',fill:true,tension:.35,spanGaps:true,pointRadius:3}];if(g)ds.push({label:'المستهدف الشهري',data:ms.map(()=>N(g.target)/12),borderColor:cssv('--gold'),borderDash:[6,4],pointRadius:0,fill:false});
+    CH.push(new Chart(c3,{type:'line',data:{labels:MON.map(m=>m.slice(0,3)),datasets:ds},options:{maintainAspectRatio:false,scales:{y:{position:'right',grid:{color:ln},beginAtZero:true},x:{reverse:true,grid:{display:false}}},plugins:{legend:{position:'bottom',rtl:true}}}}))}
+}
+
+/* ── 8) الأدوات ── */
+const TOOLS=[
+  ['str','🧭 أدوات استراتيجية',[['swot','🧭','تحليل SWOT','القوة والضعف والفرص والتهديدات — كل فرصة تتحول لفكرة'],['matrix','🎯','مصفوفة الأولويات','الأثر × الجهد: تتوزع أفكارك تلقائيًا على 4 مربعات'],['okr','🏁','أهداف OKR','هدف ونتائج رئيسية قابلة للقياس لكل ربع سنة'],['bmc','🧱','نموذج العمل التجاري','Business Model Canvas لكل براند'],['competitors','🔭','تحليل المنافسين','المنافسون في البحرين، أسعارهم، وكيف نتميز']]],
+  ['fin','💵 أدوات مالية',[['breakeven','⚖️','حاسبة نقطة التعادل','كم جلسة تحتاج شهريًا لتغطية التكاليف'],['roi','📈','العائد ومدة الاسترداد','ROI ومتى يرجع رأس المال لأي مشروع أو معدة'],['scen','🔮','محاكي السيناريوهات','متفائل / واقعي / متشائم للإيرادات 12 شهرًا'],['pricing','🏷','حاسبة التسعير','الوقت + التكلفة + الهامش = سعر الباقة'],['budget','💼','متتبع الميزانية','المخصص مقابل المصروف لكل قسم مع تنبيه التجاوز']]],
+  ['mkt','📣 ماركتنق ومبيعات',[['funnel','🔻','مسار المبيعات','متابعين ← استفسارات ← عروض ← حجوزات وأين يضيع العملاء'],['clv','👥','قيمة العميل CLV / CAC','قيمة العميل مقابل تكلفة اكتسابه'],['campaigns','📅','تقويم الحملات','مواسم البحرين مع تذكير قبل وقت كافٍ'],['partners','🤝','الشراكات والتعاونات','الجهة، النوع، الحالة، النتيجة']]],
+  ['exe','🛠 تنفيذ ومتابعة',[['experiments','🧪','تجارب التطوير','فرضية ← تجربة ← نتيجة ← قرار'],['decisions','⚖️','سجل القرارات','كل قرار وسببه، ونتيجته بعد 3 أشهر'],['equipment','📷','المعدات المستقبلية','متى أشتري كل معدة حسب عائدها والميزانية'],['habits','🔁','عادات التطوير','مراجعة أسبوعية وتقرير شهري وخطة سنوية'],['countdowns','⏳','أهداف بعدّاد تنازلي','الهدف، التاريخ، الأيام المتبقية، الإنجاز']]]];
+const TOOL_N=Object.fromEntries(TOOLS.flatMap(g=>g[2]).map(t=>[t[0],t]));
+function toolStat(id){const T=DB.tools;switch(id){
+  case 'swot':return `${['s','w','o','t'].reduce((n,k)=>n+T.swot[k].length,0)} عنصر`;
+  case 'matrix':return `${DB.ideas.filter(i=>i.status==='open'&&has(i.cost)).length} فكرة`;
+  case 'okr':return `${T.okr.length} هدف`;case 'bmc':return `${Object.keys(T.bmc).length} براند`;
+  case 'budget':{const ym=curYM(),a=sum(DK.map(k=>N(DB.settings.alloc[k]))),s=spent('',...monthRange(ym));return a?`${Math.round(100*s/a)}% من ميزانية الشهر`:'حدّد الميزانية'}
+  case 'equipment':return `${DB.purchases.filter(p=>p.status!=='bought').length} معدة مطلوبة`;
+  case 'habits':{const n=T.habits.filter(h=>habitDue(h)<=0).length;return n?`⚠ ${n} مستحقة`:'كلها في موعدها'}
+  case 'campaigns':{const n=T.campaigns.filter(c=>c.date&&daysTo(c.date)>=0&&c.done!=='yes').sort((a,b)=>a.date.localeCompare(b.date))[0];return n?`القادم: ${n.name} بعد ${daysTo(n.date)} يوم`:''}
+  default:if(Array.isArray(T[id]))return `${T[id].length} عنصر`;if(T.calc[id])return '✓ محفوظة';return ''}}
+VIEWS.tools=()=>`<div class="sec-h"><h2>🧰 أدوات التطوير</h2><p>كل أداة تحفظ نتائجها تلقائيًا، ومرتبطة ببقية الصفحة: فرص SWOT تتحول لأفكار، المصفوفة تقرأ بنك الأفكار، ونتائج الحاسبات تُحفظ في المشاريع.</p></div>
+  ${TOOLS.map(([g,gn,L])=>`<div class="tg"><h3>${gn}</h3><div class="grid g3">${L.map(([id,i,n,d])=>`<div class="card tc" data-a="tool" data-id="${id}" role="button" tabindex="0"><span class="ti">${i}</span><span><b>${n}</b><small>${d}</small><span class="st badge b-info">${esc(toolStat(id))}</span></span></div>`).join('')}</div></div>`).join('')}`;
+function openTool(id){
+  if(COLL[id])return openColl(id);if(CALC[id])return openCalc(id);
+  ({swot:toolSwot,matrix:toolMatrix,okr:toolOkr,bmc:toolBmc,budget:toolBudget,equipment:toolEquip,habits:toolHabits}[id]||(()=>{}))();
+}
+// يعيد رسم محتوى نافذة الأداة ويحفظ موضع التمرير
+function tModal(id,drawFn,o={}){const t=TOOL_N[id],m=modal(t[1]+' '+t[2],'',{wide:o.wide!==false,onClose:()=>render()});const draw=()=>{const y=m.body.scrollTop;m.body.innerHTML=drawFn();m.body.scrollTop=y;o.after&&o.after(m)};m.draw=draw;draw();return m}
+
+// ── SWOT ──
+function toolSwot(){const S=DB.tools.swot,Q=[['s','💪 نقاط القوة','var(--acc)'],['w','⚠️ نقاط الضعف','var(--warn)'],['o','🌟 الفرص','var(--info)'],['t','⛈ التهديدات','var(--bad)']];
+  const m=tModal('swot',()=>`<div class="swot">${Q.map(([k,n,c])=>`<div style="border-top:3px solid ${c}"><h4>${n} <small>${S[k].length}</small></h4><div class="list">${S[k].map(x=>{const i=x.ideaId&&DB.ideas.find(y=>y.id===x.ideaId);return `<div class="li" style="padding:7px 10px"><span class="tx">${esc(x.t)}${k==='o'?(i?`<small class="clk" data-a="idea-edit" data-id="${i.id}">💡 مرتبطة بفكرة: ${esc(i.title)}</small>`:''):''}</span>${k==='o'&&!i?`<button class="btn sm" data-sw2i="${x.id}" title="تحويل إلى فكرة">→ 💡</button>`:''}<button class="x" data-swdel="${k}:${x.id}" aria-label="حذف">✕</button></div>`}).join('')}<input type="text" data-swadd="${k}" placeholder="+ أضف ثم Enter"></div></div>`).join('')}</div><p class="note" style="margin-top:12px">💡 الفرص يمكن تحويلها مباشرة إلى أفكار في بنك الأفكار ليقيّمها المستشار.</p>`,{after:m=>{}});
+  m.body.addEventListener('keydown',e=>{const k=e.target.dataset.swadd;if(!k||e.key!=='Enter')return;e.preventDefault();const v=e.target.value.trim();if(!v)return;S[k].push({id:uid('s'),t:v});save();m.draw();const f=$(`[data-swadd="${k}"]`,m.body);f&&f.focus()});
+  m.body.addEventListener('click',e=>{const d=e.target.closest('[data-swdel]'),c=e.target.closest('[data-sw2i]');
+    if(d){const[k,id]=d.dataset.swdel.split(':');S[k]=S[k].filter(x=>x.id!==id);save();m.draw()}
+    if(c){const x=S.o.find(y=>y.id===c.dataset.sw2i);ideaModal(null,{title:x.t,tags:['SWOT'],_then:iid=>{x.ideaId=iid;save();m.draw()}})}});
+}
+// ── مصفوفة الأولويات ──
+function toolMatrix(){tModal('matrix',()=>{const I=DB.ideas.filter(i=>i.status==='open'&&has(i.cost));const hi=i=>N(i.impact)>=3,lo=i=>N(i.effort)<=2;
+  const Q=[['⚡ سريع ومؤثر','ابدأ بها فورًا',I.filter(i=>hi(i)&&lo(i)),'var(--acc)'],['🏗 مشروع كبير','خطّط لها جيدًا',I.filter(i=>hi(i)&&!lo(i)),'var(--info)'],['🧩 ثانوي','عند وجود وقت فراغ',I.filter(i=>!hi(i)&&lo(i)),'var(--warn)'],['🚫 تجاهل','جهد كبير وأثر قليل',I.filter(i=>!hi(i)&&!lo(i)),'var(--bad)']];
+  const q=([n,d,L,c])=>`<div class="q" style="background:color-mix(in srgb,${c} 8%,var(--card));border-color:color-mix(in srgb,${c} 30%,var(--line))"><h4 style="color:${c}">${n} <small>${L.length}</small></h4><small>${d}</small><div style="margin-top:6px">${L.map(i=>`<button class="chip" data-a="idea-edit" data-id="${i.id}" title="الأثر ${i.impact} · الجهد ${i.effort}">${esc(i.title)}</button>`).join('')||'<small>—</small>'}</div></div>`;
+  return `<div class="mx"><span class="ax ay">الأثر ↑</span>${q(Q[0])}${q(Q[1])}<span class="ax ay"></span>${q(Q[2])}${q(Q[3])}<span></span><span class="ax">جهد قليل</span><span class="ax">جهد كبير ←</span></div><p class="note" style="margin-top:12px">تقرأ من بنك الأفكار: أثر عالٍ = 3 فأكثر، جهد قليل = 2 فأقل. اضغط أي فكرة لتعديل أثرها أو جهدها فتنتقل للمربع الصحيح.</p>`})}
+// ── OKR ──
+function toolOkr(){const O=DB.tools.okr,qn=()=>{const d=new Date();return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1)};let Q=UI.okq||qn();
+  const qs=()=>[...new Set([qn(),...O.map(o=>o.q)])].sort();const krp=k=>N(k.target)?clamp(100*N(k.cur)/N(k.target),0,100):0,op=o=>o.krs.length?Math.round(avg(o.krs.map(krp))):0;
+  const m=tModal('okr',()=>{const L=O.filter(o=>o.q===Q);return `<div class="row" style="margin-bottom:12px"><div class="seg">${qs().map(k=>`<button aria-pressed="${k===Q}" data-okq="${k}">${k.replace('-',' ')}</button>`).join('')}</div><button class="btn sm g" data-okq="${(()=>{const[y,q]=Q.split('-Q').map(Number);return q===4?(y+1)+'-Q1':y+'-Q'+(q+1)})()}">+ الربع التالي</button><span class="sp" style="flex:1"></span><b>إنجاز الربع: ${L.length?Math.round(avg(L.map(op))):0}%</b></div>
+    <div class="list">${L.map(o=>`<div class="card" style="padding:12px"><div class="row"><b style="flex:1">🏁 ${esc(o.obj)}</b><b>${op(o)}%</b><button class="x" data-okdel="${o.id}" aria-label="حذف الهدف">✕</button></div>${bar(op(o),'var(--gold)')}
+      <div class="list" style="margin-top:8px">${o.krs.map(k=>`<div class="li" style="padding:7px 10px"><span class="tx">${esc(k.t)}<div style="margin-top:3px">${bar(krp(k))}</div></span><input class="in" type="text" inputmode="decimal" data-kr="${o.id}:${k.id}:cur" value="${N(k.cur)}" aria-label="المحقق"><small>/</small><input class="in" type="text" inputmode="decimal" data-kr="${o.id}:${k.id}:target" value="${N(k.target)}" aria-label="المستهدف"><button class="x" data-krdel="${o.id}:${k.id}" aria-label="حذف">✕</button></div>`).join('')}
+      <input type="text" data-kradd="${o.id}" placeholder="+ نتيجة رئيسية قابلة للقياس ثم Enter"></div></div>`).join('')||'<div class="empty">لا أهداف لهذا الربع</div>'}</div>
+    <div class="row" style="margin-top:12px"><input type="text" id="okadd" placeholder="هدف جديد للربع (Objective) ثم Enter" style="flex:1"></div>`});
+  m.body.addEventListener('click',e=>{const t=e.target.closest('[data-okq],[data-okdel],[data-krdel]');if(!t)return;
+    if(t.dataset.okq){Q=UI.okq=t.dataset.okq;saveUI()}else if(t.dataset.okdel){if(!confirm('حذف الهدف ونتائجه؟'))return;DB.tools.okr=DB.tools.okr.filter(o=>o.id!==t.dataset.okdel);O.splice(0,O.length,...DB.tools.okr)}else{const[a,b]=t.dataset.krdel.split(':');const o=O.find(x=>x.id===a);o.krs=o.krs.filter(k=>k.id!==b)}save();m.draw()});
+  m.body.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
+    if(t.id==='okadd'&&t.value.trim()){e.preventDefault();O.push({id:uid('o'),q:Q,obj:t.value.trim(),krs:[]});save();m.draw();$('#okadd',m.body).focus()}
+    else if(t.dataset.kradd&&t.value.trim()){e.preventDefault();const o=O.find(x=>x.id===t.dataset.kradd);o.krs.push({id:uid('r'),t:t.value.trim(),cur:0,target:100});save();m.draw();const f=$(`[data-kradd="${o.id}"]`,m.body);f&&f.focus()}});
+  m.body.addEventListener('change',e=>{const t=e.target;if(!t.dataset.kr)return;const[a,b,f]=t.dataset.kr.split(':'),k=O.find(x=>x.id===a).krs.find(x=>x.id===b);k[f]=N(t.value);save();m.draw()});
+}
+// ── نموذج العمل التجاري ──
+const BMC=[['kp','🤝 الشركاء الرئيسيون'],['ka','⚙️ الأنشطة الرئيسية'],['vp','🎁 القيمة المقدّمة'],['cr','💬 العلاقة مع العملاء'],['cs','👥 شرائح العملاء'],['kr','🧰 الموارد الرئيسية'],['ch','📡 القنوات'],['cost','💸 هيكل التكاليف'],['rev','💰 مصادر الإيرادات']];
+function toolBmc(){let b=UI.bmcb||DB.settings.brands[0];const m=tModal('bmc',()=>{const D=DB.tools.bmc[b]||{};return `<div class="chips" style="margin-bottom:12px">${DB.settings.brands.map(x=>`<button class="chip" aria-pressed="${x===b}" data-bmb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="bmc">${[BMC[0],BMC[1],BMC[2],BMC[3],BMC[4],BMC[5],BMC[6],BMC[7],BMC[8]].map(([k,n])=>`<label class="${k}"><span>${n}</span><textarea data-bm="${k}" rows="4" placeholder="…">${esc(D[k]||'')}</textarea></label>`).join('')}</div><small>يُحفظ تلقائيًا أثناء الكتابة.</small>`});
+  m.body.addEventListener('click',e=>{const t=e.target.closest('[data-bmb]');if(t){b=UI.bmcb=t.dataset.bmb;saveUI();m.draw()}});
+  m.body.addEventListener('input',e=>{const k=e.target.dataset.bm;if(!k)return;(DB.tools.bmc[b]||(DB.tools.bmc[b]={}))[k]=e.target.value;clearTimeout(toolBmc.t);toolBmc.t=setTimeout(save,400)})}
+// ── متتبع الميزانية ──
+function toolBudget(){let ym=curYM();const m=tModal('budget',()=>{const [a,b]=monthRange(ym),E=DB.expenses.filter(x=>inR(x.date,a,b)).sort((x,y)=>y.date.localeCompare(x.date)),BU=DB.purchases.filter(p=>p.status==='bought'&&inR(p.date,a,b));
+  return `<div class="row" style="margin-bottom:12px"><button class="btn sm g" data-bm="-1">→</button><b>${ymL(ym)}</b><button class="btn sm g" data-bm="1">←</button><span class="sp" style="flex:1"></span><small>الميزانية الشهرية لكل قسم:</small></div>
+  <div class="list">${DK.map(k=>{const al=N(DB.settings.alloc[k]),s=spent(k,a,b),ov=al&&s>al;return `<div class="li" style="flex-wrap:wrap"><span style="width:120px">${dtag(k)}</span><div style="flex:1;min-width:140px">${bar(al?100*s/al:0,ov?'var(--bad)':DEPTS[k].c)}<small>${money(s)} من ${al?money(al):'—'} ${ov?`<span class="badge b-bad">تجاوز ${money(s-al)}</span>`:al?`· متبقي ${money(al-s)}`:''}</small></div><label class="row"><small>المخصص</small><input class="in" type="text" inputmode="decimal" data-al="${k}" value="${al||''}" placeholder="0"></label></div>`}).join('')}</div>
+  <div class="hr"></div><div class="ch"><b>🧾 مصروفات ${ymL(ym)}</b><span class="sp"></span><small>المشتريات المنفّذة تُحسب تلقائيًا ضمن «المشتريات»</small></div>
+  <div class="row" style="margin-bottom:10px"><select id="ex-d" style="width:auto">${DK.map(k=>`<option value="${k}">${DEPTS[k].s}</option>`).join('')}</select><input type="text" id="ex-n" placeholder="البيان" style="flex:2;min-width:140px"><input type="text" inputmode="decimal" id="ex-a" placeholder="المبلغ" style="width:110px"><input type="date" id="ex-t" value="${ym===curYM()?TODAY():ym+'-01'}" style="width:auto"><button class="btn p sm" data-exadd>+ إضافة</button></div>
+  <div class="list">${E.map(x=>`<div class="li"><span style="width:90px">${dtag(x.dept)}</span><span class="tx"><b>${esc(x.desc||'—')}</b><small>${dL(x.date)}</small></span><b class="num">${money(x.amount)}</b><button class="x" data-exdel="${x.id}" aria-label="حذف">✕</button></div>`).join('')}${BU.map(p=>`<div class="li"><span style="width:90px">${dtag('buy')}</span><span class="tx"><b>🛒 ${esc(p.item)}</b><small>${dL(p.date)} · من قائمة المشتريات</small></span><b class="num">${money(p.price)}</b></div>`).join('')||(!E.length?'<div class="empty">لا مصروفات في هذا الشهر</div>':'')}</div>`});
+  m.body.addEventListener('click',e=>{const t=e.target.closest('[data-bm],[data-exadd],[data-exdel]');if(!t)return;
+    if(t.dataset.bm){ym=addM(ym,+t.dataset.bm)}else if(t.hasAttribute('data-exadd')){const a=N($('#ex-a',m.body).value);if(!a){toast('اكتب المبلغ');return}DB.expenses.push({id:uid('e'),dept:$('#ex-d',m.body).value,desc:$('#ex-n',m.body).value.trim(),amount:a,date:$('#ex-t',m.body).value||TODAY()});save()}else{DB.expenses=DB.expenses.filter(x=>x.id!==t.dataset.exdel);save()}m.draw()});
+  m.body.addEventListener('change',e=>{const k=e.target.dataset.al;if(!k)return;DB.settings.alloc[k]=N(e.target.value);save();m.draw()})}
+// ── المعدات المستقبلية: متى أشتريها؟ ──
+// الترتيب: الأولوية ثم الأسرع استردادًا (السعر ÷ العائد الشهري). الموعد: من الميزانية المتاحة + التوفير الشهري بالتراكم.
+function equipPlan(){const S=DB.settings,mon=N(S.monthly);let fund=N(S.budget);
+  const L=DB.purchases.filter(p=>p.status!=='bought').map(p=>({p,pb:N(p.ret)>0?N(p.price)/N(p.ret):Infinity})).sort((a,b)=>N(a.p.priority)-N(b.p.priority)||a.pb-b.pb);
+  // بالتسلسل: كل معدة لا تُشترى قبل التي قبلها، والمال المتاح في الشهر k = الميزانية + k × التوفير − ما صُرف
+  let used=0,kPrev=0,stuck=false;
+  L.forEach(x=>{const pr=N(x.p.price),need=used+pr-fund;let k=need<=0?0:mon>0?Math.ceil(need/mon):null;
+    if(k==null||stuck){stuck=true;x.when='حدّد التوفير الشهري في الإعدادات';x.ym='';return}
+    k=Math.max(k,kPrev);kPrev=k;used+=pr;x.ym=addM(curYM(),k);x.when=k===0?'الآن':ymL(x.ym)+` (بعد ${k} ${k===1?'شهر':k===2?'شهرين':k<=10?'أشهر':'شهرًا'})`});return L}
+function toolEquip(){const m=tModal('equipment',()=>{const L=equipPlan();return `<p class="note">الميزانية المتاحة ${money(DB.settings.budget)} + توفير شهري ${money(DB.settings.monthly)} (من ⚙ الإعدادات). الترتيب حسب الأولوية ثم الأسرع استردادًا لثمنه.</p>
+  <div class="list" style="margin-top:10px">${L.map((x,n)=>`<div class="li"><span class="rk" style="width:28px;height:28px;border-radius:9px;background:var(--bg2);display:grid;place-items:center;font-weight:700">${n+1}</span><span class="tx"><b>${esc(x.p.item)}</b><small><span class="badge ${(PRIO[x.p.priority]||PRIO[2])[1]}">${(PRIO[x.p.priority]||PRIO[2])[0]}</span> ${money(x.p.price)} · ${isFinite(x.pb)?'يسترد ثمنه في '+fmt(x.pb)+' شهر':'بدون عائد مباشر'} · ${esc(x.p.vendor||'')}</small></span><span style="text-align:end"><b style="color:${x.when==='الآن'?'var(--acc)':'var(--text)'}">🗓 ${esc(x.when)}</b><br><button class="btn sm" data-bought="${x.p.id}">✓ تم الشراء</button></span></div>`).join('')||'<div class="empty">لا معدات مطلوبة — أضفها من قسم المشتريات</div>'}</div>
+  <div class="row" style="margin-top:12px"><button class="btn sm p" data-a="pur-new">+ معدة مطلوبة</button><button class="btn sm" data-a="settings">⚙ الميزانية والتوفير</button></div>`});
+  m.body.addEventListener('click',e=>{const t=e.target.closest('[data-bought]');if(!t)return;const p=DB.purchases.find(x=>x.id===t.dataset.bought);p.status='bought';p.date=TODAY();save();m.draw();toast('✓ سُجّلت في المصروفات')})}
+// ── عادات التطوير ──
+function toolHabits(){const m=tModal('habits',()=>{const H=DB.tools.habits;return `<div class="list">${H.map(h=>{const d=habitDue(h),last=habitLast(h),cnt=(h.log||[]).length;return `<div class="li" style="flex-wrap:wrap"><span class="tx"><b>${esc(h.n)}</b><small>${(EVERY[h.every]||EVERY.w)[1]} · آخر مرة ${last?dL(last):'لم تُنفّذ بعد'} · نُفّذت ${cnt} مرة</small></span><span class="badge ${d<0?'b-bad':d===0?'b-warn':'b-ok'}">${d<0?'متأخرة '+(-d)+' يوم':d===0?'موعدها اليوم':'بعد '+d+' يوم'}</span><button class="btn sm p" data-hdo="${h.id}">✓ تم الآن</button><button class="x" data-hdel="${h.id}" aria-label="حذف">✕</button></div>`}).join('')||'<div class="empty">لا عادات</div>'}</div>
+  <div class="row" style="margin-top:12px"><input type="text" id="hn" placeholder="عادة جديدة" style="flex:1;min-width:160px"><select id="he" style="width:auto"><option value="w">أسبوعي</option><option value="m">شهري</option><option value="y">سنوي</option></select><button class="btn sm" data-hadd>+ إضافة</button></div>
+  <p class="note" style="margin-top:12px">تظهر العادات المستحقة في تنبيهات لوحة التحكم.</p>`});
+  m.body.addEventListener('click',e=>{const t=e.target.closest('[data-hdo],[data-hdel],[data-hadd]');if(!t)return;const H=DB.tools.habits;
+    if(t.dataset.hdo){const h=H.find(x=>x.id===t.dataset.hdo);(h.log=h.log||[]).push(TODAY());toast('👏 أحسنت')}else if(t.dataset.hdel){DB.tools.habits=H.filter(x=>x.id!==t.dataset.hdel)}else{const n=$('#hn',m.body).value.trim();if(!n)return;H.push({id:uid('h'),n,every:$('#he',m.body).value,log:[]})}save();m.draw()})}
+
+// ── أدوات القوائم العامة (منافسون، شراكات، تجارب، قرارات، حملات، عدّادات) ──
+const COLL={
+  competitors:{F:()=>[{k:'name',l:'المنافس',full:1},{k:'area',l:'المنطقة'},{k:'price',l:'متوسط السعر',t:'money'},{k:'str',l:'نقاط القوة',t:'area',rows:2},{k:'weak',l:'نقاط الضعف',t:'area',rows:2},{k:'diff',l:'كيف نتميّز عنه',t:'area',full:1,rows:2}],
+    row:r=>`<b>${esc(r.name)}</b><small>${esc(r.area||'')} · ${has(r.price)?money(r.price):'—'}</small><small>💪 ${esc(r.str||'—')}</small><small>⚠️ ${esc(r.weak||'—')}</small><small style="color:var(--acc)">✨ ${esc(r.diff||'—')}</small>`},
+  partners:{F:()=>[{k:'name',l:'الجهة',full:1},{k:'type',l:'نوع التعاون',ph:'تبادل عملاء / عمولة / محتوى مشترك'},{k:'status',l:'الحالة',t:'sel',o:[['idea','فكرة'],['contact','تم التواصل'],['talk','في التفاوض'],['active','نشط'],['ended','انتهى']]},{k:'result',l:'النتيجة',t:'area',full:1,rows:2}],
+    row:r=>`<b>${esc(r.name)}</b><small>${esc(r.type||'')} · <span class="badge ${r.status==='active'?'b-ok':r.status==='ended'?'b-bad':'b-info'}">${({idea:'فكرة',contact:'تم التواصل',talk:'في التفاوض',active:'نشط',ended:'انتهى'})[r.status]||'—'}</span></small>${r.result?`<small>📊 ${esc(r.result)}</small>`:''}`},
+  experiments:{F:()=>[{k:'hyp',l:'الفرضية',full:1,t:'area',rows:2,ph:'نعتقد أن… سيؤدي إلى…'},{k:'test',l:'التجربة',full:1,t:'area',rows:2},{k:'start',l:'تاريخ البدء',t:'date'},{k:'days',l:'المدة (أيام)',t:'num'},{k:'result',l:'النتيجة',full:1,t:'area',rows:2},{k:'decision',l:'القرار',t:'sel',o:[['','— لم يُتخذ —'],['go','✅ نكمل'],['tweak','🔧 نعدّل'],['stop','⛔ نوقف']]}],
+    row:r=>{const end=r.start&&N(r.days)?addD(r.start,N(r.days)):'';return `<b>${esc(r.hyp)}</b><small>🧪 ${esc(r.test||'')}</small><small>${dL(r.start)} ${end?'→ '+dL(end):''} ${end&&!r.decision&&end<=TODAY()?'<span class="badge b-warn">انتهت — سجّل النتيجة</span>':''}</small>${r.result?`<small>📊 ${esc(r.result)}</small>`:''}${r.decision?`<small><b>${({go:'✅ نكمل',tweak:'🔧 نعدّل',stop:'⛔ نوقف'})[r.decision]}</b></small>`:''}`}},
+  decisions:{F:()=>[{k:'title',l:'القرار',full:1},{k:'why',l:'السبب',t:'area',full:1,rows:2},{k:'date',l:'التاريخ',t:'date'},{k:'expect',l:'النتيجة المتوقعة',t:'area',rows:2},{k:'outcome',l:'النتيجة بعد 3 أشهر',t:'area',full:1,rows:2}],
+    row:r=>{const rv=r.date?addD(r.date,90):'';return `<b>${esc(r.title)}</b><small>${dL(r.date)} · ${esc(r.why||'')}</small>${r.outcome?`<small style="color:var(--acc)">📊 ${esc(r.outcome)}</small>`:rv?`<small>${rv<=TODAY()?'<span class="badge b-warn">🔔 حان وقت تقييم النتيجة</span>':'⏳ التقييم في '+dL(rv)}</small>`:''}`}},
+  campaigns:{F:()=>[{k:'name',l:'الموسم / الحملة',full:1},{k:'date',l:'التاريخ',t:'date'},{k:'lead',l:'ابدأ التحضير قبل (يوم)',t:'num'},{k:'idea',l:'فكرة الحملة',t:'area',full:1,rows:2},{k:'done',l:'الحالة',t:'sel',o:[['','قادمة'],['yes','تمّت']]}],
+    sort:(a,b)=>(a.date||'').localeCompare(b.date||''),
+    row:r=>{const d=r.date?daysTo(r.date):null,lead=N(r.lead)||30;return `<b>${esc(r.name)}</b><small>📅 ${dL(r.date)} ${d!=null&&r.done!=='yes'?(d<0?'· مضى':`· بعد ${d} يوم`):''} ${r.done==='yes'?'<span class="badge b-ok">تمّت</span>':d!=null&&d>=0&&d<=lead?`<span class="badge ${d<=14?'b-bad':'b-warn'}">🔔 وقت التحضير</span>`:''}</small>${r.idea?`<small>💡 ${esc(r.idea)}</small>`:''}<small>التحضير قبل ${lead} يوم</small>`},
+    note:'التواريخ الهجرية (رمضان والعيدين) تقريبية حسب رؤية الهلال — عدّلها عند الإعلان الرسمي.'},
+  countdowns:{F:()=>[{k:'title',l:'الهدف',full:1},{k:'date',l:'التاريخ المستهدف',t:'date'},{k:'progress',l:'نسبة الإنجاز %',t:'num'}],
+    sort:(a,b)=>(a.date||'').localeCompare(b.date||''),
+    row:r=>{const d=r.date?daysTo(r.date):null,p=clamp(N(r.progress),0,100);return `<div class="row"><span class="big-n" style="color:${d!=null&&d<0?'var(--bad)':'var(--acc)'}">${d==null?'—':Math.abs(d)}</span><small>${d==null?'':d<0?'يوم تأخير':'يوم متبقي'}</small><b style="flex:1;min-width:140px">${esc(r.title)}</b></div><div class="row"><div style="flex:1">${bar(p)}</div><small>${p}% · ${dL(r.date)}</small></div>`}}
+};
+function openColl(id){const C=COLL[id],t=TOOL_N[id];
+  const m=tModal(id,()=>{const L=DB.tools[id].slice();if(C.sort)L.sort(C.sort);return `${C.note?`<p class="note">${C.note}</p>`:''}<div class="list" style="margin-top:8px">${L.map(r=>`<div class="li clk" data-ce="${r.id}" style="align-items:flex-start"><span class="tx" style="display:flex;flex-direction:column;gap:2px">${C.row(r)}</span><span class="mut">✎</span></div>`).join('')||'<div class="empty">لا عناصر بعد</div>'}</div><button class="btn p" data-cadd style="margin-top:12px">+ إضافة</button>`});
+  const edit=rid=>{const r=rid?DB.tools[id].find(x=>x.id===rid):{};formModal((rid?'✎ ':'+ ')+t[2],C.F(),r,v=>{if(rid)Object.assign(r,v);else DB.tools[id].push(Object.assign({id:uid('c')},v));save();m.draw()},{req:C.F()[0].k,del:rid?()=>{DB.tools[id]=DB.tools[id].filter(x=>x.id!==rid);save();m.draw()}:null})};
+  m.body.addEventListener('click',e=>{const a=e.target.closest('[data-ce]'),b=e.target.closest('[data-cadd]');if(a)edit(a.dataset.ce);else if(b)edit()})}
+
+// ── الحاسبات (تُحفظ قيمها، ويمكن حفظ النتيجة في مشروع) ──
+const CALC={
+  breakeven:{F:[['fixed','التكاليف الثابتة الشهرية',1800],['varc','التكلفة المتغيرة لكل جلسة',25],['price','متوسط سعر الجلسة',180],['now','عدد الجلسات الحالي شهريًا',14]],
+    run:v=>{const mg=v.price-v.varc;if(mg<=0)return{err:'السعر أقل من (أو يساوي) التكلفة المتغيرة — لا يمكن الوصول للتعادل.'};const n=Math.ceil(v.fixed/mg),d=v.now-n;
+      return{rows:[['هامش الربح لكل جلسة',money(mg)],['جلسات التعادل شهريًا',n+' جلسة'],['إيراد التعادل',money(n*v.price)],['جلسات يوميًا (26 يوم عمل)',fmt(n/26)]],v:v.now?(d>=0?['ok',`✅ أنت فوق نقطة التعادل بـ ${d} جلسة — ربح شهري تقريبي ${money(d*mg)}`]:['bad',`⚠️ تحتاج ${-d} جلسة إضافية شهريًا للتعادل`]):null,sum:`التعادل عند ${n} جلسة/شهر (هامش ${money(mg)})`}}},
+  roi:{F:[['cost','تكلفة المشروع / المعدة',3500],['monthly','صافي العائد الشهري المتوقع',900],['months','فترة الحساب (أشهر)',12]],
+    run:v=>{if(!v.cost)return{err:'أدخل التكلفة'};const tot=v.monthly*v.months,roi=100*(tot-v.cost)/v.cost,pb=v.monthly>0?v.cost/v.monthly:null;
+      return{rows:[['إجمالي العائد خلال '+v.months+' شهر',money(tot)],['صافي الربح',money(tot-v.cost)],['العائد على الاستثمار ROI',Math.round(roi)+'%'],['مدة الاسترداد',pb==null?'لا يسترد':fmt(pb)+' شهر']],v:pb==null?['bad','⚠️ بدون عائد شهري لن يُسترد رأس المال']:pb<=6?['ok','✅ استرداد سريع — استثمار ممتاز']:pb<=12?['ok','👍 يسترد خلال سنة']:['warn','⏳ استرداد بطيء — راجع التكلفة أو العائد'],sum:`ROI ${Math.round(roi)}% خلال ${v.months} شهر · استرداد ${pb==null?'—':fmt(pb)+' شهر'}`}}},
+  pricing:{F:[['shoot','ساعات التصوير',4],['edit','ساعات التعديل والمونتاج',6],['rate','تكلفة ساعة العمل',12],['direct','تكاليف مباشرة (تنقل، طباعة، مساعد)',30],['oh','نسبة المصاريف العامة %',15],['margin','هامش الربح المطلوب %',35]],
+    run:v=>{const base=(v.shoot+v.edit)*v.rate+v.direct,full=base*(1+v.oh/100);if(v.margin>=100)return{err:'الهامش يجب أن يكون أقل من 100%'};const pr=full/(1-v.margin/100),r=Math.ceil(pr/5)*5;
+      return{rows:[['تكلفة الوقت',money((v.shoot+v.edit)*v.rate)],['التكلفة المباشرة الكاملة',money(base)],['التكلفة مع المصاريف العامة',money(full)],['السعر المقترح',money(pr)],['السعر المقرّب',money(r)],['ربحك من الباقة',money(r-full)]],v:['ok',`🏷 السعر المقترح للباقة: ${money(r)}`],sum:`سعر مقترح ${money(r)} (تكلفة ${money(full)}، هامش ${v.margin}%)`}}},
+  clv:{F:[['aov','متوسط قيمة الطلب',220],['freq','مرات الشراء في السنة',1.6],['years','سنوات بقاء العميل',3],['margin','هامش الربح %',55],['mkt','مصروف التسويق الشهري',600],['newc','عملاء جدد شهريًا',14]],
+    run:v=>{const clv=v.aov*v.freq*v.years*v.margin/100,cac=v.newc>0?v.mkt/v.newc:null,r=cac?clv/cac:null;
+      return{rows:[['قيمة العميل مدى الحياة CLV (ربح)',money(clv)],['تكلفة اكتساب العميل CAC',cac==null?'—':money(cac)],['النسبة CLV : CAC',r==null?'—':fmt(r)+' : 1']],v:r==null?null:r>=3?['ok','✅ ممتاز — يمكنك زيادة الصرف على التسويق بثقة']:r>=1?['warn','👍 مقبول — حسّن التحويل أو قيمة الطلب للوصول إلى 3:1']:['bad','⚠️ تخسر في كل عميل جديد — قلّل تكلفة الاكتساب'],sum:`CLV ${money(clv)} · CAC ${cac==null?'—':money(cac)} · ${r==null?'':fmt(r)+':1'}`}}},
+  funnel:{F:[['fol','متابعين / زوار الشهر',18400],['inq','استفسارات',140],['quo','عروض أسعار',60],['bk','حجوزات',22]],
+    run:v=>{const S=[['متابعين',v.fol],['استفسارات',v.inq],['عروض أسعار',v.quo],['حجوزات',v.bk]],cv=[1,2,3].map(i=>S[i-1][1]?100*S[i][1]/S[i-1][1]:0);
+      const bench=[1,40,45],worst=[0,1,2].map(i=>[i,cv[i]/bench[i]]).sort((a,b)=>a[1]-b[1])[0][0];const tips=['المحتوى لا يحوّل المتابعين لاستفسارات — أضف دعوة واضحة للحجز وروابط واتساب','الاستفسارات لا تصل لعروض أسعار — ردّ أسرع وأرسل عرضًا خلال ساعة','العروض لا تتحول لحجوزات — راجع السعر، أضف خيارات باقات، وتابع بعد 48 ساعة'];
+      return{rows:cv.map((c,i)=>[`${S[i][0]} ← ${S[i+1][0]}`,fmt(c)+'%']).concat([['التحويل الكلي (متابع ← حجز)',v.fol?fmt(100*v.bk/v.fol)+'%':'—']]),v:['warn','📍 أكبر نقطة تسرّب: '+tips[worst]],sum:`تحويل ${S.map(s=>fmt(s[1])).join(' ← ')}`,
+        viz:`<div class="funnel">${S.map((s,i)=>`<div class="st" style="width:${100-i*18}%;background:color-mix(in srgb,${DEPTS.sales.c} ${100-i*15}%,#000 ${i*6}%)">${s[0]}<span>${fmt(s[1])}</span></div>${i<3?`<div class="cv">↓ ${fmt(cv[i])}%</div>`:''}`).join('')}</div>`}}},
+  scen:{F:[['base','الإيراد الشهري الحالي',4500],['cost','التكاليف الشهرية',2600],['g1','نمو شهري — متفائل %',4],['g2','نمو شهري — واقعي %',1.5],['g3','نمو شهري — متشائم %',-1]],
+    run:v=>{const S=[['متفائل',v.g1,'#5f8a6c'],['واقعي',v.g2,'#4677aa'],['متشائم',v.g3,'#b4524a']].map(([n,g,c])=>{const m=[...Array(12)].map((_,i)=>v.base*Math.pow(1+g/100,i+1));return{n,c,m,tot:sum(m),pr:sum(m)-v.cost*12}});
+      return{rows:S.map(s=>[`${s.n}: إيراد 12 شهرًا`,`${money(s.tot)} · ربح ${money(s.pr)}`]),v:S[2].pr<0?['bad','⚠️ في السيناريو المتشائم ستخسر — جهّز خطة طوارئ لتقليل التكاليف']:['ok','✅ حتى في السيناريو المتشائم تبقى رابحًا'],sum:`واقعي: ${money(S[1].tot)} إيراد سنوي`,chart:S}}}
+};
+function openCalc(id){const C=CALC[id],t=TOOL_N[id],V=Object.assign(Object.fromEntries(C.F.map(f=>[f[0],f[2]])),DB.tools.calc[id]||{});let chart=null;
+  const m=modal(t[1]+' '+t[2],'',{wide:true,onClose:()=>{chart&&chart.destroy();render()}});
+  const inputs=`<div class="grid g2"><div><div class="fg">${C.F.map(([k,l])=>`<label class="fl"><span>${l}</span><input type="text" inputmode="decimal" data-cv="${k}" value="${V[k]}"></label>`).join('')}</div></div><div id="cres"></div></div>`;
+  m.body.innerHTML=inputs;
+  const out=()=>{const r=C.run(Object.fromEntries(Object.entries(V).map(([k,v])=>[k,N(v)])));const P=DB.projects.filter(p=>p.status!=='done');chart&&chart.destroy();chart=null;
+    $('#cres',m.body).innerHTML=r.err?`<div class="verdict b-bad">${r.err}</div>`:`${r.viz||''}<div class="res">${r.rows.map(([a,b])=>`<div class="rr"><span>${a}</span><b>${b}</b></div>`).join('')}</div>${r.v?`<div class="verdict b-${r.v[0]}" style="margin-top:8px">${r.v[1]}</div>`:''}${r.chart?'<div class="chart-box" style="height:220px;margin-top:10px"><canvas id="cch"></canvas></div>':''}
+      <div class="hr"></div><div class="row"><select id="cproj" style="flex:1;min-width:150px"><option value="">📌 حفظ النتيجة في مشروع…</option>${P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button class="btn sm p" data-csave>حفظ</button></div>`;
+    m.res=r;
+    if(r.chart&&window.Chart){chart=new Chart($('#cch',m.body),{type:'line',data:{labels:[...Array(12)].map((_,i)=>'ش'+(i+1)),datasets:r.chart.map(s=>({label:s.n,data:s.m.map(x=>Math.round(x)),borderColor:s.c,tension:.3,pointRadius:2}))},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',rtl:true}},scales:{x:{reverse:true},y:{position:'right',beginAtZero:false}}}})}};
+  out();
+  m.body.addEventListener('input',e=>{const k=e.target.dataset.cv;if(!k)return;V[k]=e.target.value;DB.tools.calc[id]=Object.assign({},V);clearTimeout(openCalc.t);openCalc.t=setTimeout(()=>{save();out()},250)});
+  m.body.addEventListener('click',e=>{if(!e.target.closest('[data-csave]'))return;const pid=$('#cproj',m.body).value;if(!pid){toast('اختر مشروعًا');return}const r=m.res;if(!r||r.err)return;const p=DB.projects.find(x=>x.id===pid);
+    p.calcs.push({id:uid('r'),tool:id,t:t[2],sum:r.sum,at:TODAY(),vals:Object.assign({},V)});
+    if(id==='roi'&&!N(p.ret)&&N(V.monthly))p.ret=N(V.monthly);   // ربط: عائد الحاسبة يملأ عائد المشروع إن كان فارغًا
+    save();toast('📌 حُفظت النتيجة في «'+p.name+'»')});
+}
+
+/* ═════ الإعدادات والتصدير ═════ */
+function settingsModal(){const S=DB.settings;
+  const m=modal('⚙ الإعدادات والميزانية',`<div class="fg">
+    <label class="fl"><span>الميزانية المتاحة الآن للتطوير</span><input type="text" inputmode="decimal" data-s="budget" value="${N(S.budget)||''}"></label>
+    <label class="fl"><span>التوفير الشهري للتطوير <small>(لموعد شراء المعدات)</small></span><input type="text" inputmode="decimal" data-s="monthly" value="${N(S.monthly)||''}"></label>
+    <label class="fl"><span>رمز العملة</span><input type="text" data-s="cur" value="${esc(S.cur)}"></label>
+    <label class="fl"><span>البراندات <small>(افصل بفاصلة)</small></span><input type="text" data-s="brands" value="${esc(S.brands.join('، '))}"></label>
+    ${DK.map(k=>`<label class="fl"><span>ميزانية ${DEPTS[k].s} الشهرية</span><input type="text" inputmode="decimal" data-al="${k}" value="${N(S.alloc[k])||''}"></label>`).join('')}</div>
+    <div class="hr"></div><div class="ch"><b>💾 البيانات</b></div>
+    <p class="note">تُحفظ في هذا المتصفح، وتتزامن مع السحابة وبقية أجهزتك عند فتح لوحة التحكم (main.html) وأنت مسجّل الدخول.</p>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-a="export">⬇ تصدير JSON</button><button class="btn sm" data-x="demo-del" ${DB.demo||hasDemo()?'':'disabled'}>🧹 حذف البيانات التجريبية فقط</button><button class="btn sm" data-x="demo-load">↺ تحميل البيانات التجريبية</button><button class="btn sm bad" data-x="wipe">🗑 مسح الكل</button></div>`,
+    {foot:`<button class="btn p" data-ssave>💾 حفظ</button><button class="btn g" data-close>إغلاق</button>`});
+  $('[data-ssave]',m.el).onclick=()=>{$$('[data-s]',m.el).forEach(i=>{const k=i.dataset.s;S[k]=k==='cur'?(i.value.trim()||'د.ب'):k==='brands'?i.value.split(/[,،]/).map(s=>s.trim()).filter(Boolean):N(i.value)});if(!S.brands.length)S.brands=['Shuaib Studio'];$$('[data-al]',m.el).forEach(i=>S.alloc[i.dataset.al]=N(i.value));save();m.close();render();toast('✓ حُفظت الإعدادات')};
+  m.el.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const a=x.dataset.x;
+    if(a==='demo-del'){if(!confirm('حذف كل البيانات التجريبية وإبقاء ما أضفته أنت؟'))return;removeDemo()}
+    else if(a==='demo-load'){if(!confirm('إضافة البيانات التجريبية (لن يُحذف ما أضفته)؟'))return;const d=demo();removeDemo(true);['ideas','projects','goals','mgoals','kpis','purchases','expenses'].forEach(k=>DB[k].push(...d[k]));Object.keys(d.tools).forEach(k=>{if(Array.isArray(d.tools[k]))DB.tools[k].push(...d.tools[k])});['s','w','o','t'].forEach(k=>DB.tools.swot[k].push(...d.tools.swot[k]));Object.assign(DB.revenue,d.revenue,DB.revenue);Object.assign(DB.reviews,d.reviews,DB.reviews);DB.tools.bmc=Object.assign(d.tools.bmc,DB.tools.bmc);DB.tools.calc=Object.assign(d.tools.calc,DB.tools.calc)}
+    else if(a==='wipe'){if(prompt('سيُمسح كل شيء في صفحة التطوير. اكتب «مسح» للتأكيد:')!=='مسح')return;DB=fix(D0())}
+    save();m.close();render();toast('✓ تم')});
+}
+const isDemo=o=>o&&typeof o.id==='string'&&o.id.startsWith('d-');
+function hasDemo(){return DB.ideas.some(isDemo)||DB.projects.some(isDemo)}
+// حذف كل ما معرّفه يبدأ بـ d- (البيانات التجريبية فقط)
+function removeDemo(silent){['ideas','projects','goals','mgoals','kpis','purchases','expenses'].forEach(k=>DB[k]=DB[k].filter(x=>!isDemo(x)));
+  Object.keys(DB.tools).forEach(k=>{if(Array.isArray(DB.tools[k]))DB.tools[k]=DB.tools[k].filter(x=>!isDemo(x))});['s','w','o','t'].forEach(k=>DB.tools.swot[k]=DB.tools.swot[k].filter(x=>!isDemo(x)));
+  if(!silent&&DB.demo){Object.keys(DB.revenue).forEach(k=>{if(DB.demoRev&&DB.demoRev.includes(k))delete DB.revenue[k]});Object.keys(DB.reviews).forEach(k=>{if(DB.reviews[k].demo)delete DB.reviews[k]});if(DB.tools.bmc['Shuaib Studio']&&DB.tools.bmc['Shuaib Studio'].demo)delete DB.tools.bmc['Shuaib Studio'];DB.tools.calc={};DB.demo=false}}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='shuaib-tatwir-'+TODAY()+'.json';document.body.appendChild(a);a.click();a.remove();toast('⬇ تم التصدير')}
+$('#imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o||!o.v||!Array.isArray(o.ideas))throw new Error('bad');if(!confirm('استبدال كل بيانات صفحة التطوير بهذا الملف؟'))return;DB=fix(o);save();render();toast('⬆ تم الاستيراد')}).catch(()=>toast('⚠ الملف غير صالح'))});
+
+/* ═════ الأحداث العامة ═════ */
+const ACT={
+  tab:id=>go(id),
+  go:id=>{const[a,b]=id.split(':');if(a==='tool')openTool(b);else if(a==='proj')projModal(b);else if(a==='plans'){UI.pm=b;go('plans')}else go(a)},
+  ui:id=>{const i=id.indexOf(':'),k=id.slice(0,i),v=id.slice(i+1);UI[k]=v;saveUI();render()},
+  dept:id=>{UI.dept=id;go('depts')},
+  settings:()=>settingsModal(),export:()=>exportJSON(),print:()=>print(),
+  theme:()=>{const d=document.documentElement.getAttribute('data-theme')==='dark';if(d)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('ss_theme',d?'light':'dark')}catch(e){}render()},
+  'idea-new':id=>ideaModal(null,id&&DEPTS[id]?{dept:id}:null),'idea-edit':id=>ideaModal(id),'idea-proj':id=>ideaToProject(id),
+  'idea-arch':id=>{const i=DB.ideas.find(x=>x.id===id);i.status='archived';save();render();toast('🗄 أُرشفت الفكرة')},
+  'idea-unarch':id=>{const i=DB.ideas.find(x=>x.id===id);i.status='open';save();render()},
+  'proj-new':id=>projModal(null,id&&PST[id]?{status:id}:id&&id.startsWith('dept:')?{dept:id.slice(5)}:null),'proj-open':id=>projModal(id),
+  'goal-new':id=>goalModal(null,{year:UI.tab==='depts'?String(new Date().getFullYear()):UI.py,dept:DEPTS[id]?id:'biz'}),'goal-edit':id=>goalModal(id),
+  'mg-new':id=>mgoalModal(null,{dept:DEPTS[id]?id:'biz',ym:UI.tab==='depts'?curYM():UI.pm}),'mg-edit':id=>mgoalModal(id),
+  'mg-toggle':id=>{const g=DB.mgoals.find(x=>x.id===id);g.done=!g.done;save();render()},
+  'mg-suggest':()=>{const ym=UI.pm,y=ym.slice(0,4),M=DB.mgoals.filter(g=>g.ym===ym);let n=0;DB.goals.filter(g=>g.year==y&&goalPct(g)<100&&!M.some(m=>m.goalId===g.id)).forEach(g=>{const left=N(g.target)-N(g.current),ml=Math.max(1,12-(+ym.slice(5))+1);DB.mgoals.push({id:uid('m'),ym,dept:g.dept,goalId:g.id,done:false,title:`${g.kpi||g.title}: +${fmt(Math.ceil(left/ml))} ${g.unit||''} هذا الشهر`.trim()});n++});save();render();toast(n?`✓ أُضيف ${n} هدف من الخطة السنوية (الباقي ÷ الأشهر المتبقية)`:'كل الأهداف السنوية لها أهداف هذا الشهر')},
+  'rv-fill':()=>{const M=DB.mgoals.filter(g=>g.ym===UI.pm),r=DB.reviews[UI.pm]=DB.reviews[UI.pm]||{};const a=M.filter(g=>g.done).map(g=>'• '+g.title).join('\n'),b=M.filter(g=>!g.done).map(g=>'• '+g.title).join('\n');if((r.done||'').trim()&&(r.miss||'').trim()){toast('الحقول مكتوبة بالفعل');return}if(!(r.done||'').trim())r.done=a;if(!(r.miss||'').trim())r.miss=b;save();render()},
+  'rv-close':()=>{const ym=UI.pm,r=DB.reviews[ym]=DB.reviews[ym]||{};$$('[data-rv]').forEach(t=>r[t.dataset.rv]=t.value);const first=!r.closed;r.closed=TODAY();
+    const miss=DB.mgoals.filter(g=>g.ym===ym&&!g.done),nx=addM(ym,1);if(first&&miss.length&&confirm(`نقل ${miss.length} هدف غير منجز إلى ${ymL(nx)}؟`))miss.forEach(g=>{if(!DB.mgoals.some(x=>x.ym===nx&&x.title===g.title))DB.mgoals.push(Object.assign({},g,{id:uid('m'),ym:nx,done:false}))});
+    const h=DB.tools.habits.find(x=>x.every==='m');if(h&&first){(h.log=h.log||[]).push(TODAY())}save();render();toast('✓ أُغلقت مراجعة '+ymL(ym))},
+  'kpi-new':id=>kpiModal(null,{dept:DEPTS[id]?id:UI.dept}),'kpi-edit':id=>kpiModal(id),
+  'pur-new':()=>purModal(null),'pur-edit':id=>purModal(id),
+  'pur-toggle':id=>{const p=DB.purchases.find(x=>x.id===id);p.status=p.status==='bought'?'needed':'bought';if(p.status==='bought'&&!p.date)p.date=TODAY();save();render()},
+  tool:id=>openTool(id),
+  'ai-copy':()=>{const t=aiPrompt();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('📋 نُسخ — الصقه في Claude')).catch(()=>{modal('📋 انسخ النص',`<textarea rows="16" style="width:100%">${esc(t)}</textarea>`)})}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.closest('.pc')&&e.target.closest('select'))return;const f=ACT[t.dataset.a];if(f){e.preventDefault();f(t.dataset.id||'',t,e)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tc[data-a]')){e.preventDefault();e.target.click()}});
+// حقول مضمّنة: [data-in="نوع:معرّف:…"]
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.in){const[k,a,b]=t.dataset.in.split(':');
+    if(k==='goal'){const g=DB.goals.find(x=>x.id===a);g.current=N(t.value)}
+    else if(k==='kpi'){const x=DB.kpis.find(y=>y.id===a);if(t.value.trim()==='')delete x.vals[b];else x.vals[b]=N(t.value)}
+    else if(k==='rev'){if(t.value.trim()==='')delete DB.revenue[a];else DB.revenue[a]=N(t.value)}
+    save();render();return}
+  if(t.dataset.st){setStatus(t.dataset.st,t.value);return}
+  if(t.id==='isort'){UI.isort=t.value;saveUI();render()}
+  if(t.id==='rm'&&t.value){UI.rm=t.value;saveUI();render()}
+  if(t.id==='adv-w'||t.id==='adv-min'){DB.settings[t.id==='adv-w'?'durW':'minCost']=N(t.value);save();render()}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='iq'){UI.iq=t.value;saveUI();clearTimeout(ACT._q);ACT._q=setTimeout(()=>{const p=t.selectionStart;render();const n=$('#iq');if(n){n.focus();n.setSelectionRange(p,p)}},200)}
+  if(t.id==='adv-b'){DB.settings.budget=N(t.value);clearTimeout(ACT._b);ACT._b=setTimeout(()=>{save();const p=t.selectionStart;render();const n=$('#adv-b');if(n){n.focus();n.setSelectionRange(p,p)}},450)}
+  if(t.dataset.rv){const r=DB.reviews[UI.pm]=DB.reviews[UI.pm]||{};r[t.dataset.rv]=t.value;clearTimeout(ACT._r);ACT._r=setTimeout(save,400)}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='qc')return;e.preventDefault();const v=$('#qc-t').value.trim();if(!v)return;DB.ideas.unshift({id:uid('i'),title:v,dept:$('#qc-d').value,brand:DB.settings.brands[0]||'',status:'open',tags:[],created:TODAY(),impact:3,effort:3,risk:3,months:1,cost:'',ret:''});save();render();$('#qc-t').focus();toast('💡 أُضيفت — أكمل تفاصيلها لاحقًا')});
+
+/* ═════ البيانات التجريبية (واقعية لبزنس تصوير وفيديو في البحرين) ═════ */
+// كل المعرّفات تبدأ بـ d- وثابتة، حتى لا تتكرر عند فتح الصفحة في جهازين ثم المزامنة
+function demo(){
+  const o=D0(),cm=curYM(),Y=+cm.slice(0,4),y=String(Y),ny=String(Y+1),m=k=>addM(cm,k),d=(ym,day)=>ym+'-'+pad(day),T=TODAY();
+  o.demo=true;Object.assign(o.settings,{budget:3000,monthly:800,alloc:{biz:400,mkt:600,sales:200,buy:1000}});
+  const I=(id,title,desc,dept,brand,cost,ret,effort,risk,impact,months,tags,cr)=>({id:'d-'+id,title,desc,dept,brand,cost,ret,effort,risk,impact,months,tags,status:'open',created:d(cr,5)});
+  o.ideas=[
+    I('i1','اشتراك شهري لتصوير منتجات المطاعم','باقة ثابتة: 20 صورة + 4 ريلز شهريًا للمطاعم والكافيهات بعقد 6 أشهر.','sales','Shuaib Studio',300,6000,2,2,4,1,['اشتراكات','مطاعم'],m(-2)),
+    I('i2','دورة «التصوير بالجوال» للمبتدئين','دورة حضورية يومين + مجموعة متابعة، 12 متدرب لكل دفعة.','biz','Shuaib Academy',450,4800,3,2,4,2,['أكاديمية','دورات'],m(-1)),
+    I('i3','تأجير المعدات بالساعة واليوم','تأجير كاميرات وعدسات وإضاءة للمصورين الهواة وصنّاع المحتوى مع تأمين.','biz','Shuaib Gear',2500,9000,3,3,5,3,['تأجير'],m(-3)),
+    I('i4','سلسلة ريلز أسبوعية «خلف الكواليس»','ريلز كل أسبوع من تصوير الأعراس والمنتجات لزيادة الثقة والتفاعل.','mkt','Shuaib Studio',120,3000,2,1,3,1,['محتوى','ريلز'],m(0)),
+    I('i5','شراء درون للتصوير الجوي','إضافة لقطات جوية لباقات الأعراس والإيفنت والعقارات.','buy','Shuaib Studio',1100,3600,1,2,3,1,['معدات'],m(-2)),
+    I('i6','استوديو صغير مجهّز للبورتريه','مساحة ثابتة للبورتريه والمنتجات وتصوير الأكاديمية — إيجار + تجهيز.','biz','Shuaib Studio',7000,15000,5,4,5,6,['توسع'],m(-4)),
+    I('i7','برنامج إحالة: خصم 10% للعميل وصديقه','كود خصم لكل عميل يشاركه، وهدية بعد 3 إحالات.','sales','Shuaib Studio',200,2500,1,1,3,1,['ولاء'],m(0)),
+    I('i8','تعاون مع منظّمي الأعراس','عمولة 10% لكل حجز يأتي عن طريقهم + محتوى مشترك.','mkt','Shuaib Studio',300,5000,3,2,4,2,['شراكات','أعراس'],m(-1)),
+    I('i9','بث مباشر للأعراس كخدمة إضافية','بث للأهل خارج البحرين بجودة عالية.','biz','Shuaib Studio',900,3000,3,3,3,2,['خدمة جديدة'],m(-3)),
+    I('i10','حملة الشركات للعيد الوطني','باقة تصوير فرق العمل ومحتوى العيد الوطني للشركات.','mkt','Shuaib Studio',400,4000,2,2,4,1,['مواسم','شركات'],m(0)),
+    {id:'d-i11',title:'تطبيق حجز على الجوال',desc:'',dept:'biz',brand:'Shuaib Studio',status:'open',tags:[],created:d(cm,10),impact:3,effort:3,risk:3,months:1,cost:'',ret:''}];
+  const P=(id,name,dept,brand,status,start,end,costs,ret,tasks,extra)=>Object.assign({id:'d-'+id,name,dept,brand,status,start,end,progress:0,costs:Object.assign({equip:0,soft:0,mkt:0,staff:0,other:0},costs),ret,tasks:tasks.map(([t,dn],i)=>({id:'d-'+id+'t'+i,t,done:!!dn})),notes:'',calcs:[],created:start},extra||{});
+  o.projects=[
+    P('p1','إطلاق Shuaib Academy — الدفعة الأولى','biz','Shuaib Academy','doing',d(m(-1),1),d(m(2),15),{equip:200,soft:150,mkt:300,staff:400,other:100},700,[['تحديد محتوى الدورة',1],['تجهيز المكان والمعدات',1],['تصوير إعلان الدورة',1],['فتح التسجيل',0],['تنفيذ الدفعة الأولى',0],['جمع آراء المتدربين',0]]),
+    P('p2','موقع الحجز وبوابة العملاء','biz','Shuaib Studio','done',d(m(-4),1),d(m(-2),20),{soft:120,other:50},400,[['صفحة الحجز',1],['بوابة العميل',1],['ربط الفواتير',1]],{doneAt:d(m(-2),20)}),
+    P('p3','حملة موسم الأعراس','mkt','Shuaib Studio','doing',d(cm,1),d(m(4),28),{mkt:800,staff:150},1500,[['تصوير 6 ريلز',1],['إعلان ممول إنستقرام',1],['عرض خاص لحجوزات الربيع',0],['تعاون مع منظمي أعراس',0]]),
+    P('p4','تجهيز Shuaib Gear للتأجير','biz','Shuaib Gear','plan',d(m(2),1),d(m(5),30),{equip:3500,soft:200,mkt:300,other:200},900,[['قائمة المعدات',1],['عقد التأجير والتأمين',0],['صفحة الحجز',0],['شراء المعدات',0]]),
+    P('p5','باقات الشركات السنوية','sales','Shuaib Studio','plan',d(m(3),1),d(m(4),15),{mkt:250,other:100},1200,[]),
+    P('p6','استبدال الإضاءة بإضاءة LED','buy','Shuaib Studio','hold',d(m(-3),1),d(m(-2),1),{equip:1400},0,[],{notes:'متوقف حتى انتهاء موسم الأعراس.'}),
+    P('p7','تحديث ملف الأعمال (Portfolio)','mkt','Shuaib Studio','doing',d(m(-2),1),addD(T,-10),{soft:60,staff:120},300,[['اختيار أفضل 40 صورة',1],['تصميم الملف',1],['فيديو تعريفي دقيقة',0]])];
+  o.ideas.find(i=>i.id==='d-i2').status='project';o.ideas.find(i=>i.id==='d-i2').projectId='d-p1';
+  const G=(id,dept,title,kpi,unit,target,current)=>({id:'d-'+id,year:y,dept,title,kpi,unit,target,current});
+  o.goals=[G('g1','biz','إطلاق خدمتين جديدتين','عدد الخدمات الجديدة','خدمة',2,1),G('g2','biz','توظيف مصوّر فيديو بدوام جزئي','عدد الموظفين الجدد','موظف',1,0),
+    G('g3','mkt','الوصول إلى 25 ألف متابع على إنستقرام','المتابعون','متابع',25000,18400),G('g4','mkt','معدل تفاعل 4%','معدل التفاعل','%',4,3.2),
+    G('g5','sales','إيرادات سنوية 60,000 د.ب','الإيرادات','د.ب',60000,48200),G('g6','sales','120 حجز في السنة','عدد الحجوزات','حجز',120,96),
+    G('g7','buy','تجديد معدات الإضاءة والصوت','قطع مجددة','قطعة',4,2)];
+  const MG=(id,ym,dept,title,goal,done)=>({id:'d-'+id,ym,dept,title,goalId:goal?'d-'+goal:'',done});
+  o.mgoals=[MG('m1',cm,'mkt','نشر 16 منشور وريلز','g3',false),MG('m2',cm,'sales','إغلاق 3 عقود اشتراك مطاعم','g5',true),MG('m3',cm,'biz','إنهاء محتوى الدرس الأول للأكاديمية','g1',true),MG('m4',cm,'buy','طلب عرض سعر لكاميرا FX3','g7',false),MG('m5',cm,'mkt','تجربة إعلان ممول للأعراس','',false),
+    MG('m6',m(-1),'mkt','الوصول إلى 18 ألف متابع','g3',true),MG('m7',m(-1),'sales','10 حجوزات في الشهر','g6',true),MG('m8',m(-1),'biz','إطلاق بوابة العملاء','g1',true),MG('m9',m(-1),'buy','شراء ميكروفون لاسلكي','g7',false)];
+  o.reviews[m(-1)]={demo:true,closed:d(cm,2),done:'• الوصول إلى 18 ألف متابع\n• 10 حجوزات\n• إطلاق بوابة العملاء',miss:'• شراء ميكروفون لاسلكي (تأجل)',lessons:'الريلز القصيرة (أقل من 15 ثانية) تجيب تفاعل أعلى بمرتين. الردّ السريع على الاستفسارات رفع التحويل.',next:'التركيز على حملة الأعراس وعقود المطاعم، وتأجيل شراء الإضاءة.'};
+  const K=(id,dept,n,unit,target,vals,lo)=>({id:'d-'+id,dept,n,unit,target,lo:lo?'1':'',vals:Object.fromEntries(vals.map((v,i)=>[m(i-vals.length+1),v]).filter(x=>x[1]!=null))});
+  o.kpis=[K('k1','biz','مشاريع تطوير مكتملة','مشروع',1,[1,0,1,0,1,null]),K('k2','biz','ساعات العمل على التطوير','ساعة',20,[12,15,18,22,16,9]),
+    K('k3','mkt','متابعين جدد','متابع',1200,[700,850,1100,1300,900,640]),K('k4','mkt','معدل التفاعل','%',4,[2.8,3,3.4,3.6,3.2,3.1]),K('k5','mkt','منشورات وريلز','منشور',16,[10,12,14,15,16,9]),
+    K('k6','sales','عدد الحجوزات','حجز',10,[7,8,9,11,10,6]),K('k7','sales','معدل التحويل (استفسار ← حجز)','%',25,[14,15,17,19,16,15.7]),
+    K('k8','buy','مصروف المعدات','د.ب',1000,[600,1200,300,900,1150,null],true)];
+  const rv=[3200,2800,3600,4100,3900,3400,2600,2900,4300,4800,5200,4600];o.demoRev=[];[...Array(12)].forEach((_,i)=>{const k=m(i-11);o.revenue[k]=rv[i];o.demoRev.push(k)});
+  const B=(id,item,priority,price,vendor,status,date,ret,brand)=>({id:'d-'+id,item,priority,price,vendor,status,date,ret,brand:brand||'Shuaib Studio'});
+  o.purchases=[B('b1','كاميرا Sony FX3 للفيديو','1',1650,'وكيل معتمد — المنامة','needed',d(m(2),1),250),B('b2','فلاشين Godox AD600 Pro','2',900,'متجر معدات تصوير — السيف','needed','',120),
+    B('b3','درون DJI Mavic 3 Pro','1',1100,'متجر إلكترونيات — السيف','bought',d(m(-2),14),300),B('b4','ميكروفون لاسلكي Rode Wireless Pro','2',120,'متجر أونلاين','bought',d(cm,6),40),
+    B('b5','عدسة 70-200mm f/2.8','2',950,'وكيل معتمد — المنامة','needed','',150),B('b6','خلفيات استوديو وحوامل','3',85,'متجر أونلاين','needed','',30,'Shuaib Academy'),
+    B('b7','كاميرات للتأجير (×2) مع عدسات','1',3200,'وكيل معتمد — المنامة','needed',d(m(3),1),600,'Shuaib Gear')];
+  const E=(id,dept,desc,amount,date)=>({id:'d-'+id,dept,desc,amount,date});
+  o.expenses=[E('e1','mkt','إعلانات إنستقرام — حملة الأعراس',350,d(cm,4)),E('e2','biz','اشتراك Adobe Creative Cloud',120,d(cm,2)),E('e3','sales','طباعة كتيبات الباقات',90,d(cm,9)),E('e4','mkt','تصوير محتوى مع مودل',150,d(cm,15)),E('e5','biz','حجز قاعة للدورة',180,d(cm,20)),
+    E('e6','mkt','إعلانات ممولة',420,d(m(-1),6)),E('e7','biz','اشتراكات برامج',120,d(m(-1),2)),E('e8','sales','هدايا عملاء الإحالة',75,d(m(-1),18))];
+  let swn=0;const sw=(k,t,ideaId)=>({id:'d-s'+k+(++swn),t,ideaId:ideaId||''});
+  o.tools.swot={s:[sw('s','جودة تعديل عالية وأسلوب مميز معروف'),sw('s','نظام حجز وبوابة عملاء احترافية'),sw('s','فريق مرن من مصورين وفيديو')],w:[sw('w','الاعتماد الكبير على موسم الأعراس'),sw('w','لا يوجد استوديو ثابت'),sw('w','نشر غير منتظم على السوشال')],
+    o:[sw('o','طلب متزايد على ريلز المطاعم والكافيهات','d-i1'),sw('o','تأجير المعدات لصنّاع المحتوى','d-i3'),sw('o','دورات التصوير بالجوال','d-i2'),sw('o','الشركات تحتاج محتوى للعيد الوطني','d-i10')],t:[sw('t','منافسة بأسعار منخفضة من المستقلين'),sw('t','ارتفاع أسعار المعدات'),sw('t','تغيّر خوارزميات إنستقرام')]};
+  const q=y+'-Q'+(Math.floor((+cm.slice(5)-1)/3)+1);
+  o.tools.okr=[{id:'d-o1',q,obj:'نمو حضور Shuaib Studio على إنستقرام',krs:[{id:'d-o1a',t:'3,000 متابع جديد',cur:2100,target:3000},{id:'d-o1b',t:'معدل تفاعل 4%',cur:3.2,target:4},{id:'d-o1c',t:'36 ريلز منشورة',cur:25,target:36}]},
+    {id:'d-o2',q,obj:'إطلاق Shuaib Academy بنجاح',krs:[{id:'d-o2a',t:'تسجيل 15 متدرب',cur:6,target:15},{id:'d-o2b',t:'تجهيز 8 دروس',cur:5,target:8},{id:'d-o2c',t:'تقييم 4.5 من 5',cur:0,target:4.5}]}];
+  o.tools.bmc={'Shuaib Studio':{demo:true,kp:'منظمو الأعراس، القاعات، المطاعم، مطابع الألبومات',ka:'التصوير، التعديل، المونتاج، التسويق بالمحتوى',kr:'الفريق، المعدات، الأسلوب الفني، نظام الحجز',vp:'صور وفيديو بجودة عالية وتسليم سريع وتجربة حجز سهلة',cr:'بوابة عميل خاصة، متابعة واتساب، معاينة خلال 24 ساعة',ch:'إنستقرام، واتساب، الإحالات، صفحة الحجز',cs:'العرسان، الشركات، المطاعم والكافيهات، الخريجون',cost:'رواتب المصورين، المعدات، الاشتراكات، الإعلانات',rev:'باقات التصوير، الخدمات الإضافية، الاشتراكات الشهرية، الطباعة'}};
+  o.tools.competitors=[{id:'d-c1',name:'استوديو أعراس كبير',area:'المنامة',price:900,str:'اسم معروف، فريق كبير',weak:'سعر مرتفع، تسليم بطيء',diff:'تسليم معاينة خلال 24 ساعة وبوابة عميل'},
+    {id:'d-c2',name:'مصوّر مستقل',area:'مدينة عيسى',price:250,str:'سعر منخفض',weak:'جودة متفاوتة، بدون فيديو',diff:'فريق صورة + فيديو بنفس الجودة'},
+    {id:'d-c3',name:'شركة إنتاج فيديو',area:'السيف',price:1200,str:'إنتاج سينمائي للشركات',weak:'لا تخدم الأفراد',diff:'باقات مرنة للشركات الصغيرة والمطاعم'},
+    {id:'d-c4',name:'مصوّرات للحفلات النسائية',area:'الرفاع',price:400,str:'خصوصية للحفلات النسائية',weak:'لا يقدمن فيديو أو درون',diff:'فريق نسائي عند الطلب + خدمات إضافية'}];
+  const nd=T<=y+'-12-16'?y+'-12-16':ny+'-12-16';
+  o.tools.campaigns=[{id:'d-k1',name:'العيد الوطني البحريني',date:nd,lead:30,idea:'باقة الشركات: صور فرق العمل ومحتوى العيد الوطني'},
+    {id:'d-k2',name:'شهر رمضان (≈)',date:'2027-02-08',lead:45,idea:'غبقات الشركات وتصوير منتجات رمضان للمطاعم'},{id:'d-k3',name:'عيد الفطر (≈)',date:'2027-03-10',lead:30,idea:'جلسات عائلية بخلفيات العيد'},
+    {id:'d-k4',name:'موسم أعراس ما بعد العيد',date:'2027-03-20',lead:60,idea:'عرض الحجز المبكر بخصم 10%'},{id:'d-k5',name:'عيد الأضحى (≈)',date:'2027-05-16',lead:30,idea:''},
+    {id:'d-k6',name:'موسم التخرج',date:'2027-06-10',lead:45,idea:'باقات تخرج جماعية مع الجامعات والمدارس'}];
+  o.tools.partners=[{id:'d-r1',name:'شركة تنظيم أعراس — الرفاع',type:'عمولة على الحجوزات',status:'active',result:'4 حجوزات خلال 3 أشهر'},{id:'d-r2',name:'مقهى مختص — المحرق',type:'محتوى مقابل استضافة الدورة',status:'talk',result:''},{id:'d-r3',name:'متجر فساتين أعراس',type:'تبادل عملاء + جلسة تصوير مجانية',status:'contact',result:''}];
+  o.tools.experiments=[{id:'d-x1',hyp:'الرد على الاستفسارات خلال 15 دقيقة يرفع التحويل إلى 25%',test:'رد سريع بقالب جاهز لمدة شهر',start:d(m(-2),1),days:30,result:'التحويل ارتفع من 15% إلى 19%',decision:'go'},
+    {id:'d-x2',hyp:'إعلان ممول بفيديو أفضل من الصور',test:'50 د.ب لكل نوع لمدة أسبوعين',start:d(m(-1),10),days:14,result:'الفيديو: تكلفة الاستفسار أقل بـ 40%',decision:'go'},
+    {id:'d-x3',hyp:'باقة «تصوير صغير» بـ 60 د.ب تجذب عملاء جدد',test:'نشرها في القصص لمدة 3 أسابيع',start:d(cm,5),days:21,result:'',decision:''}];
+  o.tools.decisions=[{id:'d-q1',title:'رفع أسعار باقات الأعراس 10%',why:'زيادة الطلب وتكاليف المعدات',date:addD(T,-100),expect:'نفس عدد الحجوزات بإيراد أعلى',outcome:''},
+    {id:'d-q2',title:'التركيز على الريلز بدل الصور',why:'التفاعل أعلى بمرتين',date:addD(T,-40),expect:'+30% متابعين',outcome:''},
+    {id:'d-q3',title:'تأجيل شراء الإضاءة الجديدة',why:'الأولوية لكاميرا الفيديو',date:addD(T,-130),expect:'توفير 1,400 د.ب للربع',outcome:'كان قرارًا صحيحًا — الكاميرا رفعت حجوزات الفيديو'}];
+  o.tools.habits=[{id:'d-h1',n:'مراجعة بنك الأفكار',every:'w',log:[addD(T,-16),addD(T,-9)]},{id:'d-h2',n:'التقرير الشهري ومراجعة الشهر',every:'m',log:[d(cm,2)]},{id:'d-h3',n:'مراجعة الخطة السنوية',every:'y',log:[y+'-01-04']}];
+  o.tools.countdowns=[{id:'d-t1',title:'الوصول إلى 25 ألف متابع',date:y+'-12-31',progress:74},{id:'d-t2',title:'إطلاق الدفعة الأولى في Academy',date:d(m(2),15),progress:50}];
+  o.tools.calc={breakeven:{fixed:1800,varc:25,price:180,now:14},roi:{cost:3500,monthly:900,months:12}};
+  return o;
+}
+
+/* ═════ التشغيل ═════ */
+render();
+</script>
+</body>
+</html>
