@@ -220,6 +220,48 @@ html[data-theme="dark"] .pt-tot div,html[data-theme="dark"] .pt-n{background:#3a
 #staff-form{position:fixed;inset:0;z-index:300;background:rgba(30,24,18,.38);place-items:center;padding:1rem;overflow:auto}
 #staff-form>.card{width:min(620px,100%);margin:0;max-height:calc(100vh - 2rem);overflow:auto}
 @media(max-width:560px){.st-grid{grid-template-columns:1fr}.st-sum{display:flex;overflow-x:auto;gap:.5rem;scrollbar-width:none}.st-box{flex:none;min-width:120px;padding:.55rem .8rem}.st-box b{font-size:1.15rem}#staff-form{place-items:end center;padding:0}#staff-form>.card{border-radius:20px 20px 0 0;max-height:90vh}}
+.stv{display:inline-flex;gap:.25rem;padding:.3rem;margin:0 0 1rem;border-radius:999px;background:#ece7e0;box-shadow:var(--sunk);max-width:100%;overflow-x:auto}
+.stv button{all:unset;box-sizing:border-box;cursor:pointer;padding:.5rem 1.05rem;border-radius:999px;font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.stv button[aria-selected="true"]{background:var(--card-g,#f4f0ea);color:var(--text);box-shadow:var(--lift-sm)}.stv button:focus-visible{box-shadow:var(--focus-ring)}
+.pd-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin:0 0 .9rem}
+.pd-k{display:flex;flex-direction:column;gap:.1rem;padding:.7rem .9rem;border-radius:16px;background:var(--card-g,#f4f0ea);border:1px solid rgba(255,255,255,.85);box-shadow:var(--lift-sm)}
+.pd-k span{font-size:.74rem;color:var(--muted);font-weight:600}.pd-k b{font-size:1.3rem;color:var(--text);line-height:1.2;direction:ltr;unicode-bidi:isolate;text-align:start}.pd-k small{font-size:.7rem;color:var(--muted)}
+.pd-k.main{background:var(--sage-d);border-color:transparent}.pd-k.main span,.pd-k.main b,.pd-k.main small{color:#fff}
+.pd-k.warn b{color:#a4493a}.pd-k.ok b{color:#4f7d5c}
+.pd-sum{margin-bottom:1rem}.pd-sh{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem}.pd-sh h3{margin:0;font-size:1rem;color:var(--text)}
+.pd-acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.pd-t td,.pd-t th{text-align:center}.pd-t td.pd-nm{text-align:start}.pd-t tr.au td{background:rgba(111,154,124,.12)}.pd-t tr.sel td{box-shadow:inset 0 -2px 0 var(--sage-d)}
+.pd-t input[type=checkbox]{width:20px;height:20px;accent-color:var(--sage-d);cursor:pointer}
+.pd-ph{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;font-weight:700;color:var(--text)}.pd-ph:hover{text-decoration:underline}.pd-ph:focus-visible{box-shadow:var(--focus-ring);border-radius:8px}
+.pd-auw{display:block;color:#a4493a;font-size:.7rem;font-weight:600}.pd-auw:empty{display:none}
+.pd-adv{width:84px;padding:.35rem .5rem;border-radius:10px;border:1px solid var(--border);background:#ece7e0;box-shadow:var(--sunk);font:inherit;text-align:center;color:var(--text)}
+.pd-tools{margin:0 0 .6rem}.pd-tr2{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.pd-q{flex:1 1 220px;min-width:0;padding:.55rem .95rem;border-radius:999px;border:1px solid var(--border);background:#ece7e0;box-shadow:var(--sunk);font:inherit;font-size:.88rem;color:var(--text);outline:none}
+.pd-list{display:flex;flex-direction:column;gap:.6rem;margin-top:.6rem}
+.pd-s{border-radius:16px;background:var(--card-g,#f4f0ea);border:1px solid rgba(255,255,255,.85);box-shadow:var(--lift-sm);padding:.75rem .85rem;border-inline-start:4px solid transparent}
+.pd-s.iss{border-inline-start-color:#c0715f}
+.pd-s header{display:flex;align-items:flex-start;gap:.7rem}.pd-sn{flex:1;min-width:0}.pd-sn>b{display:block;color:var(--text);font-size:.95rem}.pd-sn>small{color:var(--muted);font-size:.76rem}
+.pd-st{flex:none;text-align:center}.pd-st span{display:block;font-size:.66rem;color:var(--muted)}.pd-st b{font-size:1.05rem;color:var(--text)}
+.pd-open{flex:none;font-size:.8rem;padding:.2rem 0}
+.pd-fs{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+.pd-f{display:inline-flex;align-items:center;font-size:.7rem;font-weight:700;padding:.12rem .5rem;border-radius:999px;white-space:nowrap}
+.pd-f.bad{background:#f6dfd9;color:#a4493a}.pd-f.warn{background:#f6ecd5;color:#8a6a1c}
+button.pd-f.std{border:0;font:inherit;font-size:.7rem;font-weight:700;cursor:pointer;background:#e3ebf4;color:#3f5f86}button.pd-f.std:hover{background:#3f5f86;color:#fff}
+.pd-ls{display:flex;flex-direction:column;gap:.35rem;margin-top:.6rem}
+.pd-l{display:grid;grid-template-columns:minmax(110px,1fr) minmax(130px,1.3fr) 118px minmax(0,1.4fr) 26px;gap:.4rem;align-items:center;padding:.3rem .4rem;border-radius:12px;background:rgba(255,255,255,.45);border-inline-start:3px solid var(--c)}
+.pd-l.dim{opacity:.45}.pd-l.dim:focus-within{opacity:1}
+.pd-l select,.pd-add{min-width:0;width:100%;padding:.4rem .6rem;border-radius:10px;border:1px solid var(--border);background:#ece7e0;font:inherit;font-size:.84rem;color:var(--text)}
+.pd-amt{display:flex;align-items:center;gap:.25rem}.pd-amt input{width:100%;min-width:0;padding:.4rem .5rem;border-radius:10px;border:1px solid var(--border);background:#fff;font:inherit;font-weight:700;font-size:.95rem;text-align:center;color:var(--text);box-shadow:var(--sunk)}
+.pd-amt input:focus,.pd-adv:focus{outline:2px solid var(--sage-d);outline-offset:1px}.pd-amt small{font-size:.66rem;color:var(--muted)}
+.pd-fl{display:flex;flex-wrap:wrap;gap:.25rem;min-width:0}
+.pd-add{width:auto;max-width:100%;align-self:flex-start;background:transparent;border-style:dashed;color:var(--sage-dd,#66826e);font-weight:700;cursor:pointer}
+.pd-empty{text-align:center;padding:2rem 1rem}
+@media(max-width:700px){.pd-l{grid-template-columns:1fr 1fr 26px;grid-template-areas:"r p x" "a f f"}.pd-l>select:nth-of-type(1){grid-area:r}.pd-l>select:nth-of-type(2){grid-area:p}.pd-l .pd-amt{grid-area:a}.pd-l .pd-fl{grid-area:f}.pd-l .st-x{grid-area:x}
+  .pd-ks{display:flex;overflow-x:auto;scrollbar-width:none}.pd-k{flex:none;min-width:128px;padding:.55rem .75rem}.pd-k b{font-size:1.1rem}.pd-open{display:none}.pd-s{padding:.65rem .6rem}.pd-k.main{order:-1}}
+@media(max-width:560px){.pd-t th:nth-child(3),.pd-t td:nth-child(3),.pd-t th:nth-child(5),.pd-t td:nth-child(5){display:none}.pd-t th,.pd-t td{padding:.45rem .3rem}.pd-adv{width:64px}}
+html[data-theme="dark"] .stv,html[data-theme="dark"] .pd-adv,html[data-theme="dark"] .pd-q,html[data-theme="dark"] .pd-l select{background:#181513}
+html[data-theme="dark"] .pd-l{background:rgba(255,255,255,.04)}html[data-theme="dark"] .pd-amt input{background:#100e0d}
+html[data-theme="dark"] .pd-f.bad{background:#3a2420;color:#f0a898}html[data-theme="dark"] .pd-f.warn{background:#3a3020;color:#e8cf8f}html[data-theme="dark"] button.pd-f.std{background:#1f2a38;color:#a9c3e3}
 html[data-theme="dark"] .st-nums div{background:#181513}html[data-theme="dark"] .st-box.warn{background:#3a2420}
 .staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.2rem;margin-bottom:2rem}
 .staff-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem;transition:border-color 0.2s}
@@ -1774,6 +1816,7 @@ html.locked body>*:not(#gate){display:none !important}
       </div>
     </div>
   </div>
+  <div id="st-tabs"></div>
   <div class="flt" id="st-flt"></div>
   <div id="staff-container">
     <div style="text-align:center;padding:3rem;color:var(--muted);font-size:0.9rem;grid-column:1/-1" id="staff-empty">No staff added yet.</div>
@@ -2864,8 +2907,13 @@ function ptAdd(){
 }
 function ptDel(pid){const m=staffList.find(x=>x.id===PT_ID);if(!m)return;if(!confirm(A_('حذف هذه النقاط؟','Delete these points?')))return;m.points=(m.points||[]).filter(x=>x.id!==pid);save();ptDraw();renderStaff()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PT_ID!=null)ptClose()});
+let STV='team';try{if(localStorage.getItem('ss_stv')==='pay')STV='pay'}catch(e){}
+function stView(v){STV=v;try{localStorage.setItem('ss_stv',v)}catch(e){}renderStaff();window.scrollTo({top:0})}
 function renderStaff(){
-  const c=document.getElementById('staff-container');
+  const c=document.getElementById('staff-container'),tb=document.getElementById('st-tabs'),fl=document.getElementById('st-flt');
+  if(tb)tb.innerHTML=`<div class="stv" role="tablist" aria-label="${A_('عرض فريق العمل','Team view')}"><button type="button" role="tab" aria-selected="${STV!=='pay'}" onclick="stView('team')">👥 ${A_('الفريق','Team')}</button><button type="button" role="tab" aria-selected="${STV==='pay'}" onclick="stView('pay')">💰 ${A_('لوحة الرواتب والتدقيق','Payroll & audit')}</button></div>`;
+  if(fl)fl.hidden=STV==='pay';
+  if(STV==='pay'){document.body.classList.remove('tm-lock');c.innerHTML=PR.payDash();return}
   if(!staffList.length){c.innerHTML=`<div class="st-empty">👥 ${t('staffEmpty')}<br><button class="btn-gold" onclick="showAddStaffForm()">${t('addStaffBtn')}</button></div>`;return;}
   let SS=[];try{SS=PR.data().sessions}catch(e){}
   const TD_=todayISO(),ym=TD_.slice(0,7),tot=(()=>{try{return PR.totals()}catch(e){return{}}})();
@@ -3130,7 +3178,7 @@ function norm(o){
     n.lines=n.lines.map(l=>{const c={...l};delete c.e;return c});
     return n}).filter(s=>s.n||+s.p||s.lines.length||s.eq.length||s.inv||s.bk||s.cid||s.loc||s.pk||s.t||s.te||(s.x||[]).length);   // حذف الجلسات الفارغة بلا عنوان (بقايا الضغط المتكرر)
   const cfg=Object.assign({fee:1,reserve:5},o.cfg);delete cfg.learn;delete cfg.eq;
-  return{roles:o.roles||defRoles(),pkgs:o.pkgs||defPkgs(),equip:o.equip||defEquip(),subs:o.subs||[],cfg,sessions:ss,adv:o.adv||{}};
+  return{roles:o.roles||defRoles(),pkgs:o.pkgs||defPkgs(),equip:o.equip||defEquip(),subs:o.subs||[],cfg,sessions:ss,adv:o.adv||{},aud:o.aud||{}};
 }
 let S;try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm()}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncTouch()};
@@ -3683,7 +3731,164 @@ function staffPortal(id){
   return{up,past:past.reverse().slice(0,80),pay,feePct:+S.cfg.fee||0};
 }
 bind();
-return{showNoPh:()=>{F={ph:'__none',pk:'',q:''};V.y=now.getFullYear();V.m=now.getMonth()+1;goPay();render()},data:()=>S,reload:()=>{try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm()}},persist,sessPrice,eqFee,spay,pkgName,conflicts,render,renderSchedule,periodStats,fromInvoice,openStaffReport,closeReport,openSession,newOn,addBooking,scheduleSnapshot,totals,photographerSummary,showStaffReport,staffPortal};
+// ── لوحة الرواتب والتدقيق (صفحة فريق العمل): كل جلسات الشهر ومبالغ المصورين — التعديل هنا يُكتب مباشرة في جلسات التصوير ──
+const PD={ym:TD.slice(0,7),ph:'',f:'',q:''};
+try{const o=JSON.parse(localStorage.getItem('ss_pd')||'{}');if(['','chk','std','none'].includes(o.f))PD.f=o.f}catch(e){}
+const pdSave=()=>{try{localStorage.setItem('ss_pd',JSON.stringify({f:PD.f}))}catch(e){}};
+const pdStep=n=>{let y=+PD.ym.slice(0,4),m=+PD.ym.slice(5,7)+n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}PD.ym=y+'-'+pad(m)};
+const pdMon=ym=>MON()[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+const pdNum=v=>v===''||v==null?'':+v;
+// ملاحظات التدقيق لكل سطر: [النوع، النص، السعر القياسي]
+function lnFlags(s,l){
+  const f=[],a=+l.a||0;
+  if(!l.p)f.push(['bad',A_('بلا مصوّر','No photographer')]);
+  else if(!stf(l.p))f.push(['bad',A_('موظف محذوف','Removed member')]);
+  if(!a)f.push(['bad',A_('المبلغ صفر','Zero amount')]);
+  if(!l.r)f.push(['warn',A_('بلا دور','No role')]);
+  else{const st=rateOf(s.k,l.r);if(st&&Math.abs(st-a)>.0005&&a)f.push(['std',A_('القياسي','Standard')+' '+f3(st),st])}
+  if(l.p&&l.r&&s.lines.filter(x=>x.p==l.p&&x.r==l.r).length>1)f.push(['warn',A_('مكرر في نفس الجلسة','Duplicated in session')]);
+  return f}
+function sesFlags(s){
+  const f=[];if(!s.lines.length)f.push(['bad',A_('لا يوجد مصورون','No photographers')]);
+  conflicts(s).forEach(c=>{if(c.ph.length)f.push(['warn',A_('تعارض: ','Clash: ')+c.ph.join('، ')+' ← «'+(c.o.n||tr('noName'))+'»'])});
+  return f}
+const pdIssue=s=>sesFlags(s).length>0||s.lines.some(l=>lnFlags(s,l).some(x=>x[0]!=='std'));
+const pdDiff=s=>s.lines.some(l=>lnFlags(s,l).some(x=>x[0]==='std'));
+const pdNone=s=>!s.lines.some(l=>l.p);
+function lnFlagH(s,l){
+  return lnFlags(s,l).map(([k,t,st])=>k==='std'
+    ?`<button type="button" class="pd-f std" data-pdstd="${s.id}|${l.id}" title="${A_('اضغط لاستخدام السعر القياسي','Tap to use the standard rate')}">≠ ${esc(t)} ↺</button>`
+    :`<span class="pd-f ${k}">⚠ ${esc(t)}</span>`).join('')}
+const pdAud=ym=>((S.aud||(S.aud={}))[ym]||(S.aud[ym]={}));
+function payDash(){
+  const ym=PD.ym,a=agg(ym),C=S.cfg,A=S.adv[ym]||{},AU=(S.aud||{})[ym]||{},isCur=ym===TD.slice(0,7);
+  const all=a.L.slice().sort(byD),nI=all.filter(pdIssue).length,nS=all.filter(pdDiff).length,nN=all.filter(pdNone).length;
+  if(PD.ph&&!a.rows.some(r=>r.id==PD.ph))PD.ph='';
+  let L=all;
+  if(PD.ph)L=L.filter(s=>s.lines.some(l=>l.p==PD.ph));
+  if(PD.f==='chk')L=L.filter(pdIssue);else if(PD.f==='std')L=L.filter(pdDiff);else if(PD.f==='none')L=L.filter(pdNone);
+  const qq=clN(PD.q.trim());
+  if(qq)L=L.filter(s=>clN([s.n,s.loc,pkgName(s),...s.lines.map(l=>pName(l.p))].join(' ')).includes(qq));
+  const pv=lang==='en'?'‹':'›',nx=lang==='en'?'›':'‹',cur=tr('cur');
+  const rows=a.rows.filter(r=>r.tot||r.cnt||A[r.id]||AU[r.id]),audN=rows.filter(r=>AU[r.id]).length;
+  const kp=(id,l,v,sub,cls)=>`<div class="pd-k${cls?' '+cls:''}"><span>${l}</span><b id="${id}">${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const head=`<div class="pm-nav pd-nav"><button class="pm-btn" data-pdm="-1" aria-label="${A_('الشهر السابق','Previous month')}">${pv}</button><b>${pdMon(ym)}<small>${all.length} ${tr('nSess')}</small></b><button class="pm-btn" data-pdm="1" aria-label="${A_('الشهر التالي','Next month')}">${nx}</button>${isCur?'':`<button class="btn-sm" data-pdm="0">${A_('الشهر الحالي','This month')}</button>`}</div>
+  <div class="pd-ks">
+    ${kp('pdk-pay',A_('إجمالي مبالغ المصورين','Photographers gross'),f3(a.pay),cur)}
+    ${kp('pdk-fee',A_('خصم الصندوق','Fund deduction')+' '+(+C.fee||0)+'%',f3(a.fee),cur)}
+    ${kp('pdk-adv',A_('الإدارة','Management'),f3(a.adv),cur)}
+    ${kp('pdk-net',A_('الصافي للدفع','Net to pay'),f3(a.net),cur,'main')}
+    ${kp('pdk-aud',A_('تم تدقيقه','Audited'),audN+' / '+rows.length,A_('مصوّر','photographers'),audN&&audN===rows.length?'ok':'')}
+    ${kp('pdk-iss',A_('للمراجعة','To review'),nI,A_('جلسة','sessions'),nI?'warn':'ok')}
+  </div>
+  <p class="pr-hint" id="pdk-un"${a.un?'':' hidden'}>⚠ ${A_('مبالغ غير مسندة لمصوّر','Unassigned amounts')}: <b>${f3(a.un)}</b> ${cur}</p>`;
+  const sum=rows.length?`<section class="pr-card pd-sum"><div class="pd-sh"><h3>💰 ${A_('مستحقات المصورين','Photographer dues')} — ${pdMon(ym)}</h3>
+      <div class="pd-acts"><button class="btn-sm" data-pdcopy>📋 ${PD.ph?A_('نسخ كشف ','Copy statement: ')+esc(pName(PD.ph)):A_('نسخ الكشف','Copy statement')}</button><button class="btn-sm" data-pdrep>📄 ${A_('تقرير للطباعة','Printable report')}</button></div></div>
+    <div class="pr-scroll"><table class="pr-t pd-t"><thead><tr><th>✓</th><th>${tr('photographer')}</th><th>${tr('thSess')}</th><th>${tr('thGross')}</th><th>${tr('thFee')} ${+C.fee||0}%</th><th>${tr('thAdv')}</th><th>${tr('thNet')}</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr id="pdr-${r.id}" class="${AU[r.id]?'au':''}${String(PD.ph)===String(r.id)?' sel':''}">
+      <td><input type="checkbox" data-pdaud="${r.id}"${AU[r.id]?' checked':''} aria-label="${A_('تم تدقيق','Audited')} ${esc(r.n)}"></td>
+      <td class="pd-nm"><button type="button" class="pd-ph" data-pdph="${r.id}" style="--c:${phCol(r.id)}" aria-pressed="${String(PD.ph)===String(r.id)}">${phAv(r.id)}${esc(r.n)}</button><small id="pdc-au-${r.id}" class="pd-auw"></small></td>
+      <td id="pdc-cnt-${r.id}">${r.cnt}</td><td id="pdc-tot-${r.id}">${f3(r.tot)}</td><td id="pdc-fee-${r.id}">${f3(r.fee)}</td>
+      <td><input class="pd-adv" type="number" inputmode="decimal" step="any" data-pdadv="${r.id}" value="${A[r.id]||''}" placeholder="0" aria-label="${tr('thAdv')} ${esc(r.n)}"></td>
+      <td id="pdc-net-${r.id}" class="pr-b">${f3(r.net)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td></td><td>${tr('total')}</td><td></td><td id="pdt-tot">${f3(a.pay-a.un)}</td><td id="pdt-fee">${f3(a.fee)}</td><td id="pdt-adv">${f3(a.adv)}</td><td id="pdt-net">${f3(a.net)}</td></tr></tfoot></table></div>
+    <p class="pr-hint">${tr('formula')} ${A_('اضغط اسم المصوّر لعرض جلساته فقط، وعلّم ✓ بعد مراجعة مبالغه.','Tap a name to show only their sessions; tick ✓ once you have checked their amounts.')}</p></section>`:'';
+  const chip=(v,l,n,cls)=>`<button type="button" class="ph-chip${cls?' '+cls:''}${PD.f===v?' on':''}" data-pdf="${v}" aria-pressed="${PD.f===v}">${l}${n!==undefined?` <b id="pdn-${v||'all'}">${n}</b>`:''}</button>`;
+  const tools=`<div class="pd-tools"><div class="ph-bar" role="toolbar" aria-label="${A_('فلتر الجلسات','Session filter')}">${chip('',A_('كل الجلسات','All sessions'),all.length)}${chip('chk','⚠ '+A_('للمراجعة','To review'),nI,'warn')}${chip('std','≠ '+A_('مختلف عن السعر القياسي','Differs from standard'),nS)}${nN?chip('none',A_('بلا مصوّر','No photographer'),nN,'warn'):''}</div>
+    <div class="pd-tr2"><input type="search" class="pd-q" data-pdq value="${esc(PD.q)}" placeholder="${A_('ابحث: جلسة، مكان، مصوّر…','Search: session, place, photographer…')}" aria-label="${A_('بحث','Search')}">
+    ${nS?`<button class="btn-sm" data-pdstdall>↺ ${A_('تطبيق السعر القياسي على','Apply standard rate to')} ${nS} ${A_('جلسة','sessions')}</button>`:''}
+    ${PD.ph?`<button class="btn-sm" data-pdph="${PD.ph}">✕ ${esc(pName(PD.ph))}</button>`:''}</div></div>`;
+  const WDn=WD();
+  const card=s=>{const sf=sesFlags(s),iss=pdIssue(s);
+    return `<article class="pd-s${iss?' iss':''}" data-pds="${s.id}">
+      <header><span class="tm-dt"><b>${+s.d.slice(8,10)}</b><small>${esc(WDn[new Date(s.d+'T12:00').getDay()])}</small></span>
+        <div class="pd-sn"><b>${esc(s.n||tr('noName'))}</b><small>${[s.t?t12(s.t)+(s.te?'–'+t12(s.te):''):'',s.loc?'📍 '+s.loc:'',pkgName(s),A_('السعر','Price')+' '+f3(sessPrice(s))].filter(Boolean).map(esc).join(' · ')}</small>${sf.length?`<div class="pd-fs">${sf.map(([k,t])=>`<span class="pd-f ${k}">⚠ ${esc(t)}</span>`).join('')}</div>`:''}</div>
+        <div class="pd-st"><span>${A_('المصورون','Crew')}</span><b id="pdst-${s.id}">${f3(spay(s))}</b></div>
+        <button type="button" class="cl-lnk pd-open" data-pdopen="${s.id}" title="${A_('فتح في جلسات التصوير','Open in Photo Sessions')}">${A_('فتح','Open')} ${lang==='en'?'→':'←'}</button>
+      </header>
+      <div class="pd-ls">${s.lines.map(l=>`<div class="pd-l${PD.ph&&l.p!=PD.ph?' dim':''}" style="--c:${l.p?phCol(l.p):'#c9a9a0'}">
+          <select data-pdr="${s.id}|${l.id}" aria-label="${tr('role')}">${roleOpts(l.r)}</select>
+          <select data-pdp="${s.id}|${l.id}" aria-label="${tr('photographer')}">${persOpts(l.p,tr('pickPh'))}</select>
+          <label class="pd-amt"><input type="number" inputmode="decimal" step="any" min="0" data-pda="${s.id}|${l.id}" value="${pdNum(l.a)}" placeholder="0" aria-label="${tr('amount')}"><small>${cur}</small></label>
+          <span class="pd-fl" id="pdf-${l.id}">${lnFlagH(s,l)}</span>
+          <button type="button" class="st-x" data-pddel="${s.id}|${l.id}" aria-label="${A_('حذف السطر','Remove line')}">×</button></div>`).join('')}
+        <select class="pd-add" data-pdadd="${s.id}" aria-label="${A_('إضافة مصوّر','Add photographer')}"><option value="">+ ${A_('إضافة دور / مصوّر…','Add role / photographer…')}</option>${S.roles.map(r=>`<option value="${r.id}">${esc(r.n)} · ${f3(rateOf(s.k,r.id))}</option>`).join('')}</select>
+      </div></article>`};
+  const list=L.length?`<div class="pd-list">${L.map(card).join('')}</div>`:`<p class="tm-empty pd-empty">${all.length?A_('لا توجد جلسات بهذا الفلتر.','No sessions match this filter.'):A_('لا توجد جلسات في هذا الشهر.','No sessions this month.')}</p>`;
+  return `<div class="pd" id="pd">${head}${sum}${tools}${list}</div>`;
+}
+// تحديث الأرقام في مكانها (بدون إعادة رسم) حتى لا يضيع المؤشر أثناء الكتابة
+function pdCalc(){
+  const ym=PD.ym,a=agg(ym),AU=(S.aud||{})[ym]||{},T=(id,v)=>{const e=G(id);if(e)e.textContent=v};
+  T('pdk-pay',f3(a.pay));T('pdk-fee',f3(a.fee));T('pdk-adv',f3(a.adv));T('pdk-net',f3(a.net));
+  T('pdt-tot',f3(a.pay-a.un));T('pdt-fee',f3(a.fee));T('pdt-adv',f3(a.adv));T('pdt-net',f3(a.net));
+  const un=G('pdk-un');if(un){un.hidden=!a.un;const b=un.querySelector('b');if(b)b.textContent=f3(a.un)}
+  a.rows.forEach(r=>{T('pdc-cnt-'+r.id,r.cnt);T('pdc-tot-'+r.id,f3(r.tot));T('pdc-fee-'+r.id,f3(r.fee));T('pdc-net-'+r.id,f3(r.net));
+    const w=G('pdc-au-'+r.id),x=AU[r.id];if(w)w.textContent=x&&Math.abs((+x.g||0)-r.tot)>.0005?'⚠ '+A_('تغيّر بعد التدقيق (كان ','Changed after audit (was ')+f3(x.g)+')':'';
+    const tr_=G('pdr-'+r.id);if(tr_)tr_.classList.toggle('au',!!x)});
+  const all=a.L,nI=all.filter(pdIssue).length,au=Object.keys(AU).length,rows=a.rows.filter(r=>r.tot||r.cnt||(S.adv[ym]||{})[r.id]||AU[r.id]).length;
+  T('pdk-iss',nI);T('pdn-chk',nI);T('pdn-std',all.filter(pdDiff).length);T('pdn-none',all.filter(pdNone).length);T('pdk-aud',au+' / '+rows);
+  const ki=G('pdk-iss');if(ki){ki.parentNode.classList.toggle('warn',!!nI);ki.parentNode.classList.toggle('ok',!nI)}
+}
+function pdRe(focusSel){
+  const ae=document.activeElement,sig=focusSel||(ae&&ae.closest&&ae.closest('#pd')?[...ae.attributes].filter(x=>x.name.startsWith('data-pd')).map(x=>`[${x.name}="${x.value}"]`).join(''):'');
+  const pos=ae&&ae.selectionStart!=null?ae.selectionStart:null;
+  if(typeof renderStaff==='function')renderStaff();
+  if(sig){const e=document.querySelector('#pd '+sig);if(e){e.focus({preventScroll:true});if(pos!=null&&e.setSelectionRange)try{e.setSelectionRange(pos,pos)}catch(x){}}}
+}
+let pdT=0;const pdPersist=now_=>{clearTimeout(pdT);if(now_)persist();else pdT=setTimeout(persist,500)};
+const pdLn=k=>{const[a,b]=String(k).split('|'),s=ses(a);return s?[s,ln(s,b)]:[null,null]};
+function pdCopy(){
+  const ym=PD.ym,a=agg(ym),C=S.cfg,rows=a.rows.filter(r=>(r.tot||r.cnt)&&(!PD.ph||String(r.id)===String(PD.ph)));
+  const fd=d=>+d.slice(8,10)+'/'+ +d.slice(5,7);
+  let t=A_('كشف رواتب ','Payroll statement — ')+pdMon(ym)+'\n';
+  rows.forEach(r=>{t+=`\n▪ ${r.n} — ${r.cnt} ${A_('جلسة','sessions')}\n`;
+    r.det.forEach(x=>{t+=`   ${fd(x.d)} · ${x.n||tr('noName')} · ${rName(x.r)}: ${f3(x.a)}\n`});
+    t+=`   ${tr('thGross')}: ${f3(r.tot)} | ${tr('thFee')} ${+C.fee||0}%: ${f3(r.fee)}${r.adv?` | ${tr('thAdv')}: ${f3(r.adv)}`:''}\n   ${tr('netDue')} ${f3(r.net)} ${tr('cur')}\n`});
+  if(rows.length>1)t+=`\n${tr('total')} ${tr('thNet')}: ${f3(rows.reduce((q,r)=>q+r.net,0))} ${tr('cur')}`;
+  const ok=()=>note(tr('copied'));
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>prompt(tr('copyManual'),t));else prompt(tr('copyManual'),t);
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('#pd [data-pdm],#pd [data-pdph],#pd [data-pdf],#pd [data-pdopen],#pd [data-pdstd],#pd [data-pdstdall],#pd [data-pddel],#pd [data-pdcopy],#pd [data-pdrep]');if(!el)return;
+  const d=el.dataset;
+  if(d.pdm!==undefined){if(+d.pdm===0)PD.ym=TD.slice(0,7);else pdStep(+d.pdm);pdRe()}
+  else if(d.pdph!==undefined){PD.ph=String(PD.ph)===String(d.pdph)?'':d.pdph;pdRe()}
+  else if(d.pdf!==undefined){PD.f=d.pdf;pdSave();pdRe()}
+  else if(d.pdopen!==undefined)openSession(d.pdopen);
+  else if(d.pdstd!==undefined){const[s,l]=pdLn(d.pdstd);if(!l)return;l.a=rateOf(s.k,l.r);pdPersist(1);pdRe('[data-pda="'+d.pdstd+'"]')}
+  else if(d.pdstdall!==undefined){
+    const Ls=agg(PD.ym).L.filter(pdDiff);let n=0;
+    if(!confirm(A_('سيتم وضع السعر القياسي (حسب الباقة والدور) لكل سطر مختلف في ','Set the standard rate (by package & role) on every differing line in ')+Ls.length+A_(' جلسة. متابعة؟',' sessions. Continue?')))return;
+    Ls.forEach(s=>s.lines.forEach(l=>{if(lnFlags(s,l).some(x=>x[0]==='std')){l.a=rateOf(s.k,l.r);n++}}));
+    pdPersist(1);pdRe();note('↺ '+n+' '+A_('سطر','lines'))}
+  else if(d.pddel!==undefined){const[s,l]=pdLn(d.pddel);if(!l)return;
+    if((+l.a||l.p)&&!confirm(A_('حذف ','Remove ')+(l.p?pName(l.p)+' — ':'')+rName(l.r)+' ('+f3(l.a)+A_(') من هذه الجلسة؟',') from this session?')))return;
+    s.lines=s.lines.filter(x=>x!==l);pdPersist(1);pdRe()}
+  else if(d.pdcopy!==undefined)pdCopy();
+  else if(d.pdrep!==undefined){SR.from=PD.ym+'-01';SR.to=PD.ym+'-31';SR.init=true;showStaffReport(PD.ph?String(PD.ph):'')}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.closest||!el.closest('#pd'))return;const d=el.dataset;
+  if(d.pda!==undefined){const[s,l]=pdLn(d.pda);if(!l)return;l.a=el.value===''?'':+el.value||0;
+    const st=G('pdst-'+s.id);if(st)st.textContent=f3(spay(s));const fl=G('pdf-'+l.id);if(fl)fl.innerHTML=lnFlagH(s,l);
+    pdCalc();pdPersist()}
+  else if(d.pdadv!==undefined){const A=S.adv[PD.ym]||(S.adv[PD.ym]={});A[d.pdadv]=+el.value||0;if(!A[d.pdadv])delete A[d.pdadv];pdCalc();pdPersist()}
+  else if(d.pdq!==undefined){PD.q=el.value;pdRe()}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;if(!el.closest||!el.closest('#pd'))return;const d=el.dataset;
+  if(d.pda!==undefined||d.pdadv!==undefined){pdPersist(1);return}
+  if(d.pdaud!==undefined){const AU=pdAud(PD.ym),r=agg(PD.ym).rows.find(x=>String(x.id)===String(d.pdaud));
+    if(el.checked)AU[d.pdaud]={g:r?r.tot:0,at:TD};else delete AU[d.pdaud];pdPersist(1);pdCalc();return}
+  if(d.pdp!==undefined){const[s,l]=pdLn(d.pdp);if(!l)return;const v=el.value;l.p=v;pdPersist(1);pdRe()}
+  else if(d.pdr!==undefined){const[s,l]=pdLn(d.pdr);if(!l)return;const old=l.r?rateOf(s.k,l.r):null;
+    l.r=el.value;const ro=S.roles.find(x=>x.id==l.r);if(ro&&ro.p&&!l.p)l.p=ro.p;if(l.r&&(!(+l.a)||(old!=null&&Math.abs(old-(+l.a))<.0005)))l.a=rateOf(s.k,l.r);pdPersist(1);pdRe()}
+  else if(d.pdadd!==undefined){const s=ses(d.pdadd);if(!s||!el.value)return;const id=uid();
+    const ro=S.roles.find(x=>x.id==el.value)||{};s.lines.push({id,r:el.value,p:ro.p||'',a:rateOf(s.k,el.value)});pdPersist(1);pdRe(ro.p?'[data-pda="'+s.id+'|'+id+'"]':'[data-pdp="'+s.id+'|'+id+'"]')}
+});
+
+return{payDash,showNoPh:()=>{F={ph:'__none',pk:'',q:''};V.y=now.getFullYear();V.m=now.getMonth()+1;goPay();render()},data:()=>S,reload:()=>{try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm()}},persist,sessPrice,eqFee,spay,pkgName,conflicts,render,renderSchedule,periodStats,fromInvoice,openStaffReport,closeReport,openSession,newOn,addBooking,scheduleSnapshot,totals,photographerSummary,showStaffReport,staffPortal};
 })();
 
 // ── حجوزات الزبائن (Supabase): تسجيل دخول صاحب الاستوديو ثم تحويل الحجوزات الجديدة إلى جلسات في التكاليف ──
