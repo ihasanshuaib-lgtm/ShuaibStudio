@@ -6,18 +6,24 @@
 <title>تطوير — Shuaib Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('ss_theme');if(_t==='dark'||(!_t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
 <style>
 /* ═════════════ الألوان والأساسيات ═════════════ */
 *{box-sizing:border-box}
-:root{--bg:#f3efe9;--bg2:#ebe5dc;--card:#fffdf9;--card2:#f7f3ed;--line:#e4dccf;--text:#2a2420;--muted:#776e65;--acc:#5f8a6c;--acc-t:#fff;--gold:#b08636;--bad:#b4524a;--warn:#b7791f;--info:#4677aa;
-  --sh:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.07);--r:16px;color-scheme:light}
-[data-theme="dark"]{--bg:#14110e;--bg2:#1d1914;--card:#211c17;--card2:#2a241e;--line:#3a3129;--text:#f1ebe3;--muted:#a89d90;--acc:#82b192;--acc-t:#10130f;--gold:#d6b064;--bad:#e07d74;--warn:#e2a650;--info:#7eaad8;
-  --sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+:root{--gold:#9a6f66;--rose:#b98b80;--rose-d:#a67669;--sage:#93ad98;--sage-d:#789680;--sage-dd:#66826e;--border:#ddd5cb;--text:#5a524b;--muted:#8a8178;--white:#4a423b;
+  --sh-l:#ffffff;--sh-d:#d3cbc1;--lift:6px 6px 14px var(--sh-d),-6px -6px 14px var(--sh-l);--lift-sm:3px 3px 8px var(--sh-d),-3px -3px 8px var(--sh-l);
+  --float:10px 12px 24px #cfc6bb,-8px -8px 18px #fff;--sunk:inset 3px 3px 7px #d6cec4,inset -3px -3px 7px #fbf9f6;
+  --card-g:linear-gradient(145deg,#f4f0eb,#e7e1d9);--btn-sage:linear-gradient(145deg,#9fb8a4,#86a08b);--focus-ring:0 0 0 2px rgba(90,167,232,.55),0 0 14px rgba(90,167,232,.4);
+  --bg:#efebe6;--bg2:#e6e0d8;--card:#f1ece6;--card2:#ebe6df;--line:#ddd5cb;--acc:#789680;--acc-t:#fff;--bad:#b86a63;--warn:#b7791f;--info:#6f86b3;--sh:var(--lift-sm);--r:18px;color-scheme:light}
+[data-theme="dark"]{--gold:#d8b27a;--rose:#c99486;--rose-d:#e3a998;--sage:#8fb09a;--sage-d:#7aa086;--sage-dd:#a9cdb3;--border:#3a322b;--text:#e9e0d3;--muted:#a3978a;--white:#f6efe4;
+  --sh-l:#2a2521;--sh-d:#070605;--lift:6px 6px 14px #070605,-4px -4px 12px #26211d;--lift-sm:3px 3px 8px #070605,-2px -2px 6px #26211d;
+  --float:10px 12px 26px #050403,-6px -6px 16px #26211d;--sunk:inset 3px 3px 7px #0a0908,inset -2px -2px 6px #2b2622;
+  --card-g:linear-gradient(145deg,#24201c,#1b1815);--btn-sage:linear-gradient(145deg,#6f8f78,#5a7a63);
+  --bg:#141210;--bg2:#1b1815;--card:#201c18;--card2:#24201c;--line:#3a322b;--acc:#7aa086;--acc-t:#fff;--bad:#e8968c;--warn:#e2a650;--info:#8ea6d0;color-scheme:dark}
 html,body{margin:0;background:var(--bg);color:var(--text)}
-body{font:15px/1.65 'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
+body{font:15px/1.7 'Cairo',Tahoma,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
 body.lock{overflow:hidden}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -254,13 +260,144 @@ table.t tr.clk:hover td{background:var(--card2)}
   .card{box-shadow:none;border-color:#ccc}
   .g2,.g3{grid-template-columns:1fr 1fr}
 }
+
+/* ═════════════ نفس ثيم لوحة التحكم (Soft UI: بيج دافئ · سيج · وردي) — ويعمل معه theme.js لألوان الموقع المخصّصة ═════════════ */
+body{font-family:'Cairo',Tahoma,sans-serif;background:radial-gradient(ellipse at 50% 0%,#f6f3ef 0%,#efebe6 55%,#e8e2db 100%) fixed;line-height:1.7}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 50% 0%,#211d19 0%,#141210 60%,#0e0c0a 100%) fixed}
+h1,h2,h3,h4{color:var(--white)}
+::selection{background:#d9c7bf;color:#4a423b}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#cdc3b8;border-radius:6px}
+:focus-visible{outline:none;box-shadow:var(--focus-ring)!important}
+/* الرأس */
+.top{background:rgba(240,236,231,.9);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 8px 22px -12px var(--sh-d);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html[data-theme="dark"] .top{background:rgba(20,18,16,.92);border-bottom-color:#2c2621;box-shadow:0 8px 22px -12px #000}
+.top-in{padding-top:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand .lg{font-weight:800;font-size:1.3rem;color:var(--white);white-space:nowrap}
+.brand .sep{width:1px;height:26px;background:var(--border)}
+.ttl h1{font-size:1.05rem;font-weight:700;color:var(--sage-dd)}
+.back{background:var(--card-g);border:1px solid #fff;box-shadow:var(--lift-sm);color:var(--text);font-weight:600;padding:.38rem .9rem}
+.back:hover{color:var(--sage-dd)}
+.ib{background:var(--card-g);border:1px solid #fff;box-shadow:var(--lift-sm);border-radius:50%;transition:transform .15s,box-shadow .2s}
+.ib:hover{transform:translateY(-1px);border-color:#fff;box-shadow:var(--lift-sm),0 0 0 2px rgba(147,173,152,.3)}
+.ib:active{box-shadow:var(--sunk);transform:none}
+.tabs{gap:.3rem;padding:10px 16px 12px}
+.tab{border-radius:999px;font-weight:600;padding:.5rem .95rem;font-size:.86rem;transition:box-shadow .2s,color .2s}
+.tab:hover{background:transparent;color:var(--text);box-shadow:var(--lift-sm)}
+.tab[aria-selected="true"]{background:#e9e3dc;color:var(--sage-dd);box-shadow:var(--sunk)}
+html[data-theme="dark"] .tab[aria-selected="true"]{background:#181513}
+/* البطاقات */
+.card,.qc{background:var(--card-g);border:1px solid rgba(255,255,255,.85);box-shadow:var(--lift-sm);border-radius:18px}
+html[data-theme="dark"] .card,html[data-theme="dark"] .qc,html[data-theme="dark"] .back,html[data-theme="dark"] .ib,html[data-theme="dark"] .btn,html[data-theme="dark"] .chip{border-color:#2f2924}
+.card.clk,.li.clk,.tc{transition:transform .15s,box-shadow .2s}
+.card.clk:hover,.tc:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.85);box-shadow:var(--lift)}
+.li,.prio,.rk-row,.swot>div,.res .rr,.bmc label,.pc{background:color-mix(in srgb,var(--card2) 70%,transparent);border-color:color-mix(in srgb,var(--border) 70%,transparent)}
+.li.clk:hover,.pc:hover{border-color:var(--sage)}
+.sec-h h2{font-size:1.35rem;font-weight:800}
+.kpi .v{font-weight:800;color:var(--white)}
+.kc,.seg,.bar,.note,.tag,.formula,.tc .ti{background:#e6e0d8;box-shadow:var(--sunk)}
+html[data-theme="dark"] .kc,html[data-theme="dark"] .seg,html[data-theme="dark"] .bar,html[data-theme="dark"] .note,html[data-theme="dark"] .tag,html[data-theme="dark"] .formula,html[data-theme="dark"] .tc .ti{background:#181513}
+.bar{box-shadow:inset 1px 1px 3px var(--sh-d)}
+.ring{background:conic-gradient(var(--c) calc(var(--v)*1%),#e3ddd5 0);box-shadow:var(--lift-sm)}
+html[data-theme="dark"] .ring{background:conic-gradient(var(--c) calc(var(--v)*1%),#2a2521 0)}
+.ring>div{background:var(--card-g);box-shadow:var(--sunk)}
+/* الأزرار */
+.btn{background:var(--card-g);border:1px solid #fff;color:var(--text);border-radius:12px;box-shadow:var(--lift-sm);transition:transform .15s,box-shadow .2s,color .2s}
+.btn:hover{border-color:#fff;color:var(--sage-dd);transform:translateY(-1px);box-shadow:var(--lift-sm),0 0 0 2px rgba(147,173,152,.3),0 0 12px rgba(147,173,152,.35)}
+.btn:active{box-shadow:var(--sunk);transform:none}
+.btn.p{background:var(--btn-sage);color:#fff;border:1px solid rgba(255,255,255,.35);text-shadow:0 1px 1px rgba(60,80,65,.25)}
+.btn.p:hover{color:#fff;filter:none;box-shadow:var(--lift-sm),0 0 0 2px rgba(147,173,152,.45),0 0 16px rgba(147,173,152,.55)}
+.btn.g{background:transparent;box-shadow:none;border-color:transparent}.btn.g:hover{box-shadow:var(--lift-sm)}
+.btn.bad{color:var(--bad)}
+.seg button[aria-pressed="true"]{background:var(--card-g);box-shadow:var(--lift-sm);color:var(--sage-dd)}
+.chip{background:var(--card-g);border:1px solid #fff;box-shadow:var(--lift-sm)}
+.chip[aria-pressed="true"]{background:var(--sage-d);border-color:transparent;color:#fff}
+.lvl button{background:#e6e0d8;border-color:transparent;box-shadow:var(--lift-sm)}.lvl button.on{background:var(--btn-sage);box-shadow:var(--sunk)}
+html[data-theme="dark"] .lvl button{background:#181513}
+.chk{border-color:var(--sage);background:#ece7e0;box-shadow:var(--sunk)}.chk.on{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+html[data-theme="dark"] .chk{background:#181513}
+/* الحقول */
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],select,textarea{background:#ece7e0;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sunk);color:var(--text)}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=number],html[data-theme="dark"] input[type=date],html[data-theme="dark"] input[type=month],html[data-theme="dark"] input[type=search],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#181513;border-color:#3a322b}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sage);box-shadow:var(--sunk),0 0 0 2px rgba(147,173,152,.45)}
+.qc input{box-shadow:none;background:transparent}
+/* النوافذ */
+.ov{background:rgba(60,50,40,.35);backdrop-filter:blur(3px)}
+.md{background:var(--card-g);border:1px solid rgba(255,255,255,.85);box-shadow:var(--float);border-radius:22px}
+html[data-theme="dark"] .md{border-color:#2f2924}
+#toast{background:var(--sage-dd);color:#fff;box-shadow:var(--lift)}
+
+/* ═════════════ الخطة الرئيسية ═════════════ */
+.mp-empty{text-align:center;padding:34px 20px}.mp-empty h3{font-size:1.2rem;margin:6px 0}.mp-empty p{max-width:560px;margin:6px auto 0}
+.mp-ei{font-size:2.8rem}
+.mp-ex{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.mp-ex .btn{margin-inline-start:auto}
+.mp-hero{padding:20px}
+.mp-vis{margin:0 0 14px;text-align:center;font-size:1.02rem;font-weight:600;color:var(--gold)}
+.mp-ends{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.mp-end{border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
+.mp-end.s{--c:var(--rose-d)}.mp-end.e{--c:var(--sage-d)}
+.mp-end span{display:block;font-size:.76rem;font-weight:700;color:var(--c)}.mp-end b{display:block;font-size:1.08rem}.mp-end small{display:block}
+.mp-end p{margin:6px 0 0;font-size:.84rem;color:var(--muted);line-height:1.6}
+.mp-arrow{align-self:center;font-size:1.6rem;color:var(--muted)}
+.jr{margin:18px 0 4px}
+.jr-t{position:relative;height:16px;border-radius:99px;background:#e3ddd5;box-shadow:var(--sunk)}
+html[data-theme="dark"] .jr-t{background:#181513}
+.jr.big .jr-t{height:34px;border-radius:12px;margin-top:26px}
+.jr-seg{position:absolute;top:2px;bottom:2px;border-radius:9px;background:color-mix(in srgb,var(--c) 30%,transparent);overflow:hidden;border-inline-end:2px solid var(--card)}
+.jr-seg i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--c);opacity:.9}
+.jr-seg em{position:relative;z-index:1;display:block;font-style:normal;font-size:.72rem;font-weight:700;padding:0 8px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--white)}
+.jr-seg.st-done em{color:#fff}
+.jr-now{position:absolute;top:-6px;bottom:-6px;width:3px;margin-inline-start:-1px;background:var(--bad);border-radius:3px;z-index:2}
+.jr-now b{position:absolute;bottom:100%;inset-inline-start:50%;transform:translateX(50%);white-space:nowrap;font-size:.7rem;color:var(--bad);margin-bottom:2px}
+.jr:not(.big) .jr-now b{display:none}
+.jr-e{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-top:6px;font-weight:600}
+.mp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mp-kpis>div{border-radius:14px;padding:10px 12px;background:#e6e0d8;box-shadow:var(--sunk);display:flex;flex-direction:column;gap:2px;min-width:0}
+html[data-theme="dark"] .mp-kpis>div{background:#181513}
+.mp-kpis span{font-size:.76rem;color:var(--muted);font-weight:600}.mp-kpis b{font-size:1.4rem;font-weight:800;line-height:1.25}.mp-kpis .mp-cur{font-size:1rem}
+.mp-kpis small{font-size:.74rem}
+.mp-mt td{vertical-align:middle}.mp-lnk{display:inline-block;margin-inline-start:6px;font-size:.7rem;color:var(--info)}
+.mp-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:18px;align-items:start}
+.mp-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:130px}
+.mp-sh{font-weight:800;font-size:1.05rem;color:var(--white);margin:0 4px 10px}.mp-sh small{color:var(--muted);font-weight:600;font-size:.8rem}
+.mp-list{position:relative;display:flex;flex-direction:column;gap:12px}
+.mp-list::before{content:'';position:absolute;inset-block:22px;inset-inline-start:21px;width:3px;border-radius:3px;background:linear-gradient(var(--sage),var(--border))}
+.mp-ph{position:relative;border-radius:18px;background:var(--card-g);border:1px solid rgba(255,255,255,.85);box-shadow:var(--lift-sm);margin-inline-start:52px}
+html[data-theme="dark"] .mp-ph{border-color:#2f2924}
+.mp-ph.st-now{box-shadow:var(--lift),0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent)}
+.mp-ph summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 130px;gap:10px;align-items:center;padding:12px 14px}
+.mp-ph summary::-webkit-details-marker{display:none}
+.mp-node{position:absolute;inset-inline-start:-52px;top:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff;background:var(--c);box-shadow:var(--lift-sm);border:3px solid var(--card)}
+.mp-ph.st-next .mp-node{background:var(--card-g);color:var(--c);border-color:var(--c)}
+.mp-hd b{display:block;font-size:1rem}.mp-hd small{display:block;font-size:.78rem}
+.mp-pp{display:flex;flex-direction:column;gap:3px;text-align:end}.mp-pp b{font-size:.9rem}
+.mp-pb{padding:0 14px 14px;border-top:1px dashed var(--border)}
+.mp-goal{margin:10px 0;font-weight:600;font-size:.9rem}
+.mp-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.mp-st{font-size:.82rem;font-weight:700;color:var(--muted);margin:4px 0 8px}
+.mp-ms .tx small{font-size:.72rem}
+.mp-add{font-size:.86rem}
+.mp-act{margin-top:12px}
+.empty.sm{padding:10px;font-size:.8rem}
+.t-bad{color:var(--bad)}
+.mp-ov{display:flex;align-items:center;gap:14px;margin-bottom:14px}.mp-ovi{font-size:2rem}
+.mp-ov2{margin-bottom:14px}.mp-ov2 .jr{margin:8px 0 10px}
+@media(max-width:960px){.mp-grid{grid-template-columns:minmax(0,1fr)}.mp-side{position:static}}
+@media(max-width:700px){.mp-ends{grid-template-columns:1fr}.mp-arrow{transform:rotate(-90deg);justify-self:center;line-height:1}
+  .mp-kpis{grid-template-columns:1fr 1fr}.mp-cols{grid-template-columns:1fr}
+  .mp-ph summary{grid-template-columns:minmax(0,1fr) auto}.mp-pp{grid-column:1/-1;flex-direction:row-reverse;align-items:center;gap:8px}.mp-pp .bar{flex:1}
+  .mp-ph{margin-inline-start:40px}.mp-node{inset-inline-start:-40px;width:34px;height:34px;font-size:.9rem}.mp-list::before{inset-inline-start:16px}
+  .brand .lg,.brand .sep{display:none}}
+@media print{.mp-ph{box-shadow:none;border:1px solid #ccc}.mp-ph:not([open]) .mp-pb{display:block}.mp-side{position:static}.mp-grid{grid-template-columns:1fr}body{background:#fff!important}}
 </style>
+<script src="supabase-config.js"></script>
+<script src="theme.js"></script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
     <a class="back" href="main.html" title="الرجوع إلى لوحة التحكم">→ لوحة التحكم</a>
-    <div class="ttl"><h1>🌱 تطوير</h1><small>مركز تطوير Shuaib Studio · Shuaib Gear · Shuaib Academy</small></div>
+    <div class="brand"><span class="lg">شعيب استوديو</span><span class="sep" aria-hidden="true"></span><div class="ttl"><h1>🌱 مركز التطوير</h1><small>Shuaib Studio · Shuaib Gear · Shuaib Academy</small></div></div>
     <div class="acts">
       <button class="ib" data-a="settings" title="الإعدادات والميزانية" aria-label="الإعدادات">⚙</button>
       <button class="ib" data-a="export" title="تصدير JSON" aria-label="تصدير">⬇</button>
@@ -294,7 +431,7 @@ const DK=Object.keys(DEPTS);
 const PST={idea:['فكرة','#8a8178'],plan:['تخطيط','#4677aa'],doing:['قيد التنفيذ','#b7791f'],done:['مكتمل','#5f8a6c'],hold:['متوقف','#b4524a']};
 const COSTS={equip:'معدات',soft:'برامج واشتراكات',mkt:'تسويق',staff:'رواتب / فريلانسر',other:'أخرى'};
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const TABS=[['overview','📊','لوحة التحكم'],['ideas','💡','بنك الأفكار'],['advisor','🧠','المستشار الذكي'],['projects','🚀','المشاريع'],['plans','🗓','الخطط'],['depts','🧩','الأقسام'],['reports','📑','التقارير'],['tools','🧰','الأدوات']];
+const TABS=[['overview','📊','نظرة عامة'],['master','🗺','الخطة الرئيسية'],['ideas','💡','بنك الأفكار'],['advisor','🧠','المستشار الذكي'],['projects','🚀','المشاريع'],['plans','🗓','الخطط'],['depts','🧩','الأقسام'],['reports','📑','التقارير'],['tools','🧰','الأدوات']];
 const PRIO={1:['عالية','b-bad'],2:['متوسطة','b-warn'],3:['منخفضة','b-info']};
 
 /* ═════ أدوات مساعدة ═════ */
@@ -339,6 +476,7 @@ function fix(o){
   o.projects.forEach(p=>{p.costs=Object.assign({equip:0,soft:0,mkt:0,staff:0,other:0},p.costs||{});if(!Array.isArray(p.tasks))p.tasks=[];if(!Array.isArray(p.calcs))p.calcs=[]});
   o.ideas.forEach(i=>{if(!Array.isArray(i.tags))i.tags=[]});
   o.kpis.forEach(k=>{if(!k.vals||typeof k.vals!=='object')k.vals={}});
+  if(o.master&&typeof o.master==='object'){const M=o.master;M.start=M.start||{};M.end=M.end||{};if(!Array.isArray(M.phases))M.phases=[];if(!Array.isArray(M.metrics))M.metrics=[];M.phases.forEach(p=>{if(!Array.isArray(p.ms))p.ms=[]})}else delete o.master;
   return o;
 }
 let LAST='';
@@ -510,6 +648,7 @@ function projModal(id,pre){
       <label class="fl"><span>البراند</span><select data-pk="brand">${opt(brands(),P.brand)}</select></label>
       <label class="fl"><span>الحالة</span><select data-pk="status">${opt(Object.keys(PST).map(k=>[k,PST[k][0]]),P.status)}</select></label>
       <label class="fl"><span>نسبة الإنجاز ${P.tasks.length?'<small>(تُحسب من المهام)</small>':''}</span>${P.tasks.length?`<div class="row" style="min-height:38px">${bar(pr)}<b>${pr}%</b></div>`:`<div class="row"><input type="range" min="0" max="100" step="5" data-pk="progress" value="${N(P.progress)}" style="flex:1"><b data-prv>${N(P.progress)}%</b></div>`}</label>
+      <label class="fl"><span>🗺 المرحلة في الخطة الرئيسية</span><select data-pk="phase"><option value="">— بدون مرحلة —</option>${phases().map(ph=>`<option value="${ph.id}" ${P.phase===ph.id?'selected':''}>${esc((ph.icon||'')+' '+ph.name)}</option>`).join('')}</select></label>
       <label class="fl"><span>تاريخ البدء</span><input type="date" data-pk="start" value="${esc(P.start)}"></label>
       <label class="fl"><span>تاريخ الانتهاء</span><input type="date" data-pk="end" value="${esc(P.end)}"></label>
     </div>
@@ -1022,7 +1161,7 @@ const ACT={
   'idea-new':id=>ideaModal(null,id&&DEPTS[id]?{dept:id}:null),'idea-edit':id=>ideaModal(id),'idea-proj':id=>ideaToProject(id),
   'idea-arch':id=>{const i=DB.ideas.find(x=>x.id===id);i.status='archived';save();render();toast('🗄 أُرشفت الفكرة')},
   'idea-unarch':id=>{const i=DB.ideas.find(x=>x.id===id);i.status='open';save();render()},
-  'proj-new':id=>projModal(null,id&&PST[id]?{status:id}:id&&id.startsWith('dept:')?{dept:id.slice(5)}:null),'proj-open':id=>projModal(id),
+  'proj-new':id=>projModal(null,id&&PST[id]?{status:id}:id&&id.startsWith('dept:')?{dept:id.slice(5)}:id&&id.startsWith('phase:')?{phase:id.slice(6)}:null),'proj-open':id=>projModal(id),
   'goal-new':id=>goalModal(null,{year:UI.tab==='depts'?String(new Date().getFullYear()):UI.py,dept:DEPTS[id]?id:'biz'}),'goal-edit':id=>goalModal(id),
   'mg-new':id=>mgoalModal(null,{dept:DEPTS[id]?id:'biz',ym:UI.tab==='depts'?curYM():UI.pm}),'mg-edit':id=>mgoalModal(id),
   'mg-toggle':id=>{const g=DB.mgoals.find(x=>x.id===id);g.done=!g.done;save();render()},
@@ -1058,11 +1197,168 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='qc')return;e.preventDefault();const v=$('#qc-t').value.trim();if(!v)return;DB.ideas.unshift({id:uid('i'),title:v,dept:$('#qc-d').value,brand:DB.settings.brands[0]||'',status:'open',tags:[],created:TODAY(),impact:3,effort:3,risk:3,months:1,cost:'',ret:''});save();render();$('#qc-t').focus();toast('💡 أُضيفت — أكمل تفاصيلها لاحقًا')});
 
+/* ═════ الخطة الرئيسية: الرحلة كاملة من البداية إلى الهدف النهائي ═════
+   DB.master = {vision, start:{date,title,desc}, end:{date,title,desc}, phases:[{id,icon,name,from,to,goal,done,ms:[{id,t,done,at}]}],
+                metrics:[{id,n,unit,a(البداية),c(الآن),b(الهدف),src:''|'rev'|'clients'|'team'}], example}
+   المشاريع ترتبط بمرحلة عبر project.phase */
+const MST={done:['مكتملة','#5f8a6c'],now:['المرحلة الحالية','#c08a2e'],late:['متأخرة','#b4524a'],next:['قادمة','#6f86b3']};
+const dDiff=(a,b)=>(new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5;
+const phases=()=>((DB.master&&DB.master.phases)||[]).slice().sort((a,b)=>(a.from||'9').localeCompare(b.from||'9'));
+const phPrj=ph=>DB.projects.filter(p=>p.phase===ph.id);
+function phProg(ph){if(ph.done)return 100;const v=[...(ph.ms||[]).map(m=>m.done?100:0),...phPrj(ph).filter(p=>p.status!=='hold').map(prog)];return v.length?Math.round(avg(v)):0}
+function phSt(ph){const p=phProg(ph),T=TODAY();if(ph.done||(p===100&&((ph.ms||[]).length||phPrj(ph).length)))return'done';if(ph.to&&ph.to<T)return'late';if(ph.from&&ph.from<=T)return'now';return'next'}
+function durTxt(days){days=Math.max(0,Math.round(days));const y=Math.floor(days/365),m=Math.round((days-y*365)/30.4);
+  const Y=y===1?'سنة':y===2?'سنتان':y+' سنوات',M=m===1?'شهر':m===2?'شهران':m+' أشهر';
+  if(!y&&!m)return days+' يوم';return [y?Y:'',m?M:''].filter(Boolean).join(' و')}
+function metCur(x){
+  if(x.src==='rev'){const L=linked();const k=Object.keys(L.rev).filter(k=>k<curYM()).sort().pop();return k!=null?L.rev[k]:N(x.c)}
+  if(x.src==='clients')return linked().clients||N(x.c);
+  if(x.src==='team'){try{return JSON.parse(localStorage.getItem('ss_staff')||'[]').filter(s=>s&&s.on!==0&&s.on!==false).length||N(x.c)}catch(e){return N(x.c)}}
+  return N(x.c)}
+const metPct=x=>{const a=N(x.a),b=N(x.b),c=metCur(x);if(b===a)return c>=b?100:0;return clamp(Math.round(100*(c-a)/(b-a)),0,100)};
+function mStats(){
+  const M=DB.master;if(!M)return null;const P=phases(),s=M.start.date,e=M.end.date,T=TODAY();
+  const el=s&&e&&e>s?clamp(Math.round(100*dDiff(s,T)/dDiff(s,e)),0,100):null;
+  const w=P.map(ph=>ph.from&&ph.to?Math.max(1,dDiff(ph.from,ph.to)):30),pr=P.length?Math.round(sum(P.map((ph,i)=>phProg(ph)*w[i]))/sum(w)):null;
+  const cur=P.find(ph=>['now','late'].includes(phSt(ph)))||P.find(ph=>phSt(ph)==='next')||null;
+  const pace=el==null||pr==null?null:pr-el;
+  return{M,P,s,e,el,pr,cur,pace,left:e?dDiff(T,e):null,passed:s?dDiff(s,T):null};
+}
+const paceB=p=>p==null?'':p>=-5?(p>8?`<span class="badge b-ok">🚀 متقدّم على الخطة <bdi dir="ltr">${p}%</bdi></span>`:'<span class="badge b-ok">✓ على المسار</span>'):`<span class="badge ${p<-15?'b-bad':'b-warn'}">⚠ متأخر عن الخطة <bdi dir="ltr">${-p}%</bdi></span>`;
+const pos=(d,s,e)=>clamp(100*dDiff(s,d)/Math.max(1,dDiff(s,e)),0,100);
+// شريط الرحلة: المراحل كقطع ملوّنة بحسب حالتها + «أنت هنا»
+function journeyH(S,big){
+  if(!S||!S.s||!S.e)return'';const{s,e}=S,T=TODAY();
+  return `<div class="jr${big?' big':''}" role="img" aria-label="الرحلة من ${dL(s)} إلى ${dL(e)} — أنجزت ${S.pr??0}% ومضى ${S.el??0}% من الوقت">
+    <div class="jr-t">${S.P.filter(p=>p.from&&p.to).map(p=>{const a=pos(p.from,s,e),b=pos(p.to,s,e),st=phSt(p),pp=phProg(p);
+      return `<span class="jr-seg st-${st}" style="inset-inline-start:${a}%;width:${Math.max(.8,b-a)}%;--c:${MST[st][1]}" title="${esc(p.name)} · ${pp}%"><i style="width:${pp}%"></i>${big&&b-a>9?`<em>${esc(p.icon||'')} ${esc(p.name)}</em>`:''}</span>`}).join('')}
+      ${T>=s&&T<=e?`<span class="jr-now" style="inset-inline-start:${pos(T,s,e)}%"><b>📍 أنت هنا</b></span>`:''}</div>
+    <div class="jr-e"><span>🚩 ${ymL(s.slice(0,7))}</span><span>🏁 ${ymL(e.slice(0,7))}</span></div></div>`;
+}
+VIEWS.master=()=>{
+  const S=mStats();
+  if(!S)return `<div class="sec-h"><h2>🗺 الخطة الرئيسية</h2><p>الصورة الكاملة للمشروع: من أين بدأ، المراحل التي يمرّ بها، وإلى أين ينتهي — وكل مشروع وهدف في الصفحة يرتبط بمرحلة منها.</p></div>
+    <div class="card mp-empty"><div class="mp-ei">🗺</div><h3>لم تُكتب الخطة الرئيسية بعد</h3>
+      <p class="mut">ثلاث خطوات: <b>1)</b> اكتب من أين بدأت وإلى أين تريد الوصول <b>2)</b> قسّم الطريق إلى مراحل <b>3)</b> أضف لكل مرحلة محطاتها، واربط بها مشاريعك.</p>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn p" data-a="m-example">📋 ابدأ بمثال جاهز لبزنس التصوير وعدّله</button><button class="btn" data-a="m-blank">✍ ابدأ من الصفر</button></div></div>`;
+  const{M,P,cur}=S,free=DB.projects.filter(p=>!p.phase&&p.status!=='done'&&p.status!=='hold');
+  const nextMs=[];P.forEach(ph=>{const st=phSt(ph);if(st==='done')return;(ph.ms||[]).forEach(m=>{if(!m.done)nextMs.push({ph,m,st})})});
+  const doneMs=sum(P.map(p=>(p.ms||[]).filter(m=>m.done).length)),allMs=sum(P.map(p=>(p.ms||[]).length));
+  const phH=(ph,i)=>{const st=phSt(ph),pp=phProg(ph),PJ=phPrj(ph),ms=ph.ms||[],dur=ph.from&&ph.to?dDiff(ph.from,ph.to):null,
+      tl=st==='now'&&ph.to?daysTo(ph.to):null;
+    return `<details class="mp-ph st-${st}" style="--c:${MST[st][1]}" ${st==='done'?'':'open'}>
+      <summary><span class="mp-node">${st==='done'?'✓':i+1}</span>
+        <span class="mp-hd"><b>${esc(ph.icon||'')} ${esc(ph.name||'مرحلة')}</b><small>${dL(ph.from)} ← ${dL(ph.to)}${dur!=null?' · '+durTxt(dur):''}${tl!=null?` · <b class="${tl<0?'t-bad':''}">${tl<0?'متأخرة '+(-tl)+' يوم':'بقي '+durTxt(tl)}</b>`:''}</small></span>
+        <span class="badge" style="color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)">${MST[st][0]}</span>
+        <span class="mp-pp"><b>${pp}%</b>${bar(pp,MST[st][1])}</span></summary>
+      <div class="mp-pb">
+        ${ph.goal?`<p class="mp-goal">🎯 ${esc(ph.goal)}</p>`:''}
+        <div class="mp-cols">
+          <div><div class="mp-st">📍 المحطات <small>${ms.filter(m=>m.done).length} / ${ms.length}</small></div>
+            <div class="list">${ms.map(m=>`<div class="li mp-ms"><button class="chk ${m.done?'on':''}" data-a="ms-t" data-id="${ph.id}:${m.id}" aria-label="${m.done?'إلغاء الإنجاز':'تم'}: ${esc(m.t)}">${m.done?'✓':''}</button><span class="tx ${m.done?'done-t':''}">${esc(m.t)}${m.done&&m.at?`<small>أُنجزت ${dL(m.at)}</small>`:''}</span><button class="x" data-a="ms-del" data-id="${ph.id}:${m.id}" aria-label="حذف">✕</button></div>`).join('')}
+              <input type="text" class="mp-add" data-msadd="${ph.id}" placeholder="+ محطة جديدة ثم Enter (مثال: توظيف مصور فيديو)"></div></div>
+          <div><div class="mp-st">🚀 المشاريع <small>${PJ.length}</small></div>
+            <div class="list">${PJ.map(p=>`<div class="li clk" data-a="proj-open" data-id="${p.id}"><i class="dot" style="--c:${PST[p.status][1]}"></i><span class="tx"><b>${esc(p.name)}</b><small>${PST[p.status][0]} · حتى ${dL(p.end)}</small></span><b class="num">${prog(p)}%</b></div>`).join('')||'<div class="empty sm">لا مشاريع مرتبطة</div>'}
+              <button class="btn sm g" data-a="proj-new" data-id="phase:${ph.id}">+ مشروع لهذه المرحلة</button></div></div>
+        </div>
+        <div class="row mp-act"><button class="btn sm" data-a="ph-edit" data-id="${ph.id}">✎ تعديل المرحلة</button>${st!=='done'?`<button class="btn sm g" data-a="ph-done" data-id="${ph.id}">✓ اعتبرها مكتملة</button>`:ph.done?`<button class="btn sm g" data-a="ph-done" data-id="${ph.id}">↺ إعادة فتحها</button>`:''}</div>
+      </div></details>`};
+  return `<div class="sec-h"><h2>🗺 الخطة الرئيسية</h2><span class="sp" style="flex:1"></span>
+      <div class="row no-print"><button class="btn sm" data-a="m-edit">✎ البداية والنهاية والرؤية</button><button class="btn sm p" data-a="ph-new">+ مرحلة</button><button class="btn sm g" data-a="print" title="طباعة الخطة">🖨</button></div>
+      <p>الرحلة كاملة من أول يوم إلى الهدف النهائي. أنجز المحطات واربط المشاريع بمراحلها، فتتحدّث النسب وحدها.</p></div>
+    ${M.example?`<div class="note mp-ex no-print">📋 هذه خطة مثال — عدّل التواريخ والمراحل والأرقام لتطابق قصتك. <button class="btn sm g" data-a="m-exok">فهمت، إخفاء</button></div>`:''}
+    <div class="card mp-hero">
+      ${M.vision?`<p class="mp-vis">«${esc(M.vision)}»</p>`:''}
+      <div class="mp-ends">
+        <div class="mp-end s"><span>🚩 من أين بدأنا</span><b>${esc(M.start.title||'البداية')}</b><small>${dL(M.start.date)}</small>${M.start.desc?`<p>${esc(M.start.desc)}</p>`:''}</div>
+        <div class="mp-arrow" aria-hidden="true">←</div>
+        <div class="mp-end e"><span>🏁 إلى أين ننتهي</span><b>${esc(M.end.title||'الهدف النهائي')}</b><small>${dL(M.end.date)}</small>${M.end.desc?`<p>${esc(M.end.desc)}</p>`:''}</div>
+      </div>
+      ${journeyH(S,true)}
+      <div class="mp-kpis">
+        <div><span>الإنجاز الكلي</span><b>${S.pr??0}%</b><small>${doneMs} / ${allMs} محطة</small></div>
+        <div><span>الوقت المنقضي</span><b>${S.el??'—'}${S.el==null?'':'%'}</b><small>${S.passed!=null&&S.passed>0?'منذ '+durTxt(S.passed):'لم تبدأ بعد'}</small></div>
+        <div><span>المرحلة الحالية</span><b class="mp-cur">${cur?esc((cur.icon||'')+' '+cur.name):'—'}</b><small>${cur?phProg(cur)+'% منها':''}</small></div>
+        <div><span>المتبقي حتى الهدف</span><b>${S.left==null?'—':S.left<=0?'انتهت المدة':durTxt(S.left)}</b><small>${paceB(S.pace)}</small></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="ch"><b>📏 من أين بدأنا ← أين نحن ← إلى أين</b><span class="sp"></span><button class="btn sm g no-print" data-a="met-new">+ مؤشر</button></div>
+      ${(M.metrics||[]).length?`<div class="tw"><table class="t mp-mt"><thead><tr><th>المؤشر</th><th>البداية</th><th>الآن</th><th>الهدف</th><th style="width:34%">المسافة المقطوعة</th><th class="no-print"></th></tr></thead><tbody>${M.metrics.map(x=>{const c=metCur(x),p=metPct(x);
+        return `<tr><td><b>${esc(x.n)}</b>${x.unit?` <small>(${esc(x.unit)})</small>`:''}${x.src?`<small class="mp-lnk" title="يُقرأ تلقائيًا من لوحة التحكم">🔗 تلقائي</small>`:''}</td><td class="num">${fmt(x.a)}</td>
+          <td>${x.src?`<b class="num">${fmt(c)}</b>`:`<input class="in" type="text" inputmode="decimal" data-in="met:${x.id}" value="${esc(x.c)}" aria-label="القيمة الحالية لـ ${esc(x.n)}">`}</td><td class="num"><b>${fmt(x.b)}</b></td>
+          <td><div class="row" style="flex-wrap:nowrap"><div style="flex:1">${bar(p,p>=100?'var(--acc)':'var(--info)')}</div><b class="num" style="min-width:40px">${p}%</b></div></td><td class="no-print"><button class="x" data-a="met-edit" data-id="${x.id}" aria-label="تعديل ${esc(x.n)}">✎</button></td></tr>`}).join('')}</tbody></table></div>`
+      :'<div class="empty">أضف مؤشرات تقيس الرحلة، مثل: الإيراد الشهري، عدد العملاء، حجم الفريق — بقيمتها يوم البداية والهدف النهائي.</div>'}</div>
+    <div class="mp-grid">
+      <div><div class="mp-sh">🧭 مراحل الطريق <small>${P.length} مراحل</small></div>
+        <div class="mp-list">${P.map(phH).join('')||'<div class="empty">قسّم الطريق إلى مراحل (مثال: التأسيس ← بناء الفريق ← الأنظمة ← التوسع). <button class="btn sm p" data-a="ph-new">+ أول مرحلة</button></div>'}</div></div>
+      <div class="mp-side">
+        <div class="card"><div class="ch"><b>⏭ الخطوات التالية</b></div>
+          <div class="list">${nextMs.slice(0,6).map(({ph,m,st})=>`<div class="li"><button class="chk" data-a="ms-t" data-id="${ph.id}:${m.id}" aria-label="تم: ${esc(m.t)}"></button><span class="tx"><b>${esc(m.t)}</b><small>${esc((ph.icon||'')+' '+ph.name)}${st==='late'?' · <span class="t-bad">متأخرة</span>':''}</small></span></div>`).join('')||'<div class="empty sm">لا محطات مفتوحة — أضف محطات للمراحل</div>'}</div></div>
+        ${free.length&&P.length?`<div class="card"><div class="ch"><b>🔗 مشاريع غير مرتبطة بمرحلة</b></div><div class="list">${free.slice(0,8).map(p=>`<div class="li"><span class="tx"><b>${esc(p.name)}</b><small>${PST[p.status][0]}</small></span><select data-in="pphase:${p.id}" aria-label="اختر مرحلة لـ ${esc(p.name)}" style="width:auto;max-width:48%"><option value="">اختر مرحلة…</option>${P.map(ph=>`<option value="${ph.id}">${esc((ph.icon||'')+' '+ph.name)}</option>`).join('')}</select></div>`).join('')}</div></div>`:''}
+      </div>
+    </div>`;
+};
+function masterModal(){const M=DB.master||{start:{},end:{}},F=[
+  {k:'vision',l:'🌟 الرؤية',t:'area',full:1,rows:2,ph:'جملة واحدة تلخّص لماذا يوجد هذا المشروع'},
+  {k:'sd',l:'🚩 تاريخ البداية',t:'date'},{k:'st',l:'عنوان البداية',ph:'مثال: انطلاقة Shuaib Studio'},
+  {k:'sx',l:'من أين بدأنا؟',t:'area',full:1,rows:2,ph:'الوضع يوم البداية: الفريق، المعدات، العملاء، الإيراد…'},
+  {k:'ed',l:'🏁 تاريخ الهدف النهائي',t:'date'},{k:'et',l:'عنوان الهدف النهائي',ph:'مثال: استوديو متكامل بثلاث علامات'},
+  {k:'ex',l:'إلى أين ننتهي؟',t:'area',full:1,rows:2,ph:'شكل المشروع عند اكتمال الخطة'}];
+  formModal('🗺 البداية والنهاية والرؤية',F,{vision:M.vision,sd:M.start.date,st:M.start.title,sx:M.start.desc,ed:M.end.date,et:M.end.title,ex:M.end.desc},v=>{
+    const o=DB.master||(DB.master={phases:[],metrics:[]});o.vision=v.vision;o.start={date:v.sd,title:v.st,desc:v.sx};o.end={date:v.ed,title:v.et,desc:v.ex};save();render();toast(v.sd&&v.ed&&v.ed<=v.sd?'⚠ تاريخ الهدف قبل البداية — راجعه':'✓ حُفظت الخطة')},{req:'sd'})}
+function phaseModal(id){const M=DB.master;if(!M)return;const ph=id?M.phases.find(x=>x.id===id):(()=>{const L=phases().pop();const f=L&&L.to?addD(L.to,1):(M.start.date||TODAY());return{icon:'',name:'',from:f,to:addD(f,180),goal:''}})();if(!ph)return;
+  formModal(id?'✎ تعديل المرحلة':'+ مرحلة جديدة',[{k:'icon',l:'أيقونة',ph:'🌱'},{k:'name',l:'اسم المرحلة',ph:'مثال: بناء الفريق'},{k:'from',l:'تبدأ',t:'date'},{k:'to',l:'تنتهي',t:'date'},{k:'goal',l:'🎯 هدف المرحلة',t:'area',full:1,rows:2,ph:'ما الذي يجب أن يتحقق لنعتبرها مكتملة؟'}],ph,v=>{
+    if(id)Object.assign(ph,v);else M.phases.push(Object.assign({id:uid('ph'),ms:[]},v));save();render();toast(v.from&&v.to&&v.to<v.from?'⚠ نهاية المرحلة قبل بدايتها — راجعها':'✓ حُفظت المرحلة')},
+    {req:'name',del:id?()=>{M.phases=M.phases.filter(x=>x.id!==id);DB.projects.forEach(p=>{if(p.phase===id)delete p.phase});save();render()}:null})}
+const MSRC=[['','يدوي (أكتبه بنفسي)'],['rev','🔗 الإيراد الشهري — من الفواتير (آخر شهر مكتمل)'],['clients','🔗 عدد العملاء — من لوحة التحكم'],['team','🔗 عدد الفريق النشط — من لوحة التحكم']];
+function metModal(id){const M=DB.master;if(!M)return;M.metrics=M.metrics||[];const x=id?M.metrics.find(y=>y.id===id):{src:''};if(!x)return;
+  formModal(id?'✎ تعديل المؤشر':'+ مؤشر للرحلة',[{k:'n',l:'المؤشر',full:1,ph:'مثال: الإيراد الشهري'},{k:'unit',l:'الوحدة',ph:'د.ب / عميل / شخص'},{k:'src',l:'مصدر القيمة الحالية',t:'sel',o:MSRC},{k:'a',l:'القيمة يوم البداية',t:'num'},{k:'c',l:'القيمة الآن',t:'num',hint:'(للمؤشر اليدوي)'},{k:'b',l:'الهدف النهائي',t:'num'}],x,v=>{
+    if(id)Object.assign(x,v);else M.metrics.push(Object.assign({id:uid('mt')},v));save();render()},{req:'n',del:id?()=>{M.metrics=M.metrics.filter(y=>y.id!==id);save();render()}:null})}
+function exampleMaster(){
+  const Y=+TODAY().slice(0,4),y=k=>String(Y+k),T=TODAY(),ms=(p,a)=>a.map((t,i)=>({id:'d-'+p+'m'+i,t:t[0],done:!!t[1],at:t[1]?t[1]:''}));
+  return{example:true,vision:'أن يكون Shuaib Studio الخيار الأول للتصوير في البحرين: جودة عالمية، وتجربة حجز وتسليم هي الأسهل.',
+    start:{date:y(-2)+'-01-01',title:'انطلاقة Shuaib Studio',desc:'مصوّر واحد بكاميرا واحدة، تصوير أعراس ومناسبات، الحجز عبر الإنستقرام والواتساب وبدون أي نظام.'},
+    end:{date:y(2)+'-12-31',title:'Shuaib Studio المتكامل',desc:'ثلاث علامات تعمل معًا: Studio (تصوير وإنتاج)، Gear (تأجير وبيع المعدات)، Academy (تدريب) — بفريق ثابت واستوديو خاص وإيراد شهري مستقر.'},
+    phases:[
+      {id:'d-mp1',icon:'🌱',name:'التأسيس',from:y(-2)+'-01-01',to:y(-2)+'-12-31',goal:'إثبات الجودة وبناء أول قاعدة عملاء',ms:ms('1',[['أول 20 عرس',y(-2)+'-09-01'],['حساب إنستقرام احترافي',y(-2)+'-03-01'],['باقات وأسعار واضحة',y(-2)+'-06-01']])},
+      {id:'d-mp2',icon:'👥',name:'الفريق والعلامة',from:y(-1)+'-01-01',to:y(-1)+'-12-31',goal:'فريق ثابت وهوية بصرية واضحة',ms:ms('2',[['توظيف مصوّر فيديو',y(-1)+'-04-01'],['الهوية والشعار',y(-1)+'-02-01'],['صفحة حجز إلكترونية',y(-1)+'-10-01']])},
+      {id:'d-mp3',icon:'⚙️',name:'الأنظمة والنمو',from:y(0)+'-01-01',to:y(0)+'-12-31',goal:'أنظمة تشغيل كاملة ونمو الإيراد',ms:ms('3',[['لوحة التحكم والفواتير',y(0)+'-03-01'],['بوابة العملاء',y(0)+'-08-01'],['صفحة الموظفين والرواتب',y(0)+'-11-01'],['3 عقود شهرية مع شركات',''],['إيراد شهري 4,000 د.ب','']])},
+      {id:'d-mp4',icon:'🎒',name:'إطلاق Shuaib Gear',from:y(1)+'-01-01',to:y(1)+'-06-30',goal:'تأجير المعدات كمصدر دخل ثانٍ',ms:ms('4',[['قائمة معدات التأجير وأسعارها',''],['نظام حجز المعدات',''],['أول 10 عملاء تأجير','']])},
+      {id:'d-mp5',icon:'🎓',name:'إطلاق Shuaib Academy',from:y(1)+'-07-01',to:y(2)+'-03-31',goal:'التدريب كمصدر دخل ثالث وبناء جيل من المصورين',ms:ms('5',[['منهج من 8 دروس',''],['شراكة مع مكان التدريب',''],['الدفعة الأولى: 15 متدربًا','']])},
+      {id:'d-mp6',icon:'🏛',name:'الاستوديو المتكامل',from:y(2)+'-04-01',to:y(2)+'-12-31',goal:'استوديو خاص وفريق كامل والعلامات الثلاث تعمل',ms:ms('6',[['استوديو خاص مجهّز',''],['فريق من 8 أشخاص',''],['إيراد شهري 12,000 د.ب','']])}],
+    metrics:[{id:'d-mt1',n:'الإيراد الشهري',unit:'د.ب',a:300,c:3200,b:12000,src:'rev'},{id:'d-mt2',n:'عدد العملاء',unit:'عميل',a:0,c:180,b:600,src:'clients'},
+      {id:'d-mt3',n:'الفريق',unit:'شخص',a:1,c:4,b:8,src:'team'},{id:'d-mt4',n:'متابعو إنستقرام',unit:'متابع',a:500,c:18500,b:50000,src:''},{id:'d-mt5',n:'العلامات العاملة',unit:'علامة',a:1,c:1,b:3,src:''}]};
+}
+function overviewMasterH(){
+  const S=mStats();
+  if(!S)return `<div class="card mp-ov clk" data-a="tab" data-id="master"><span class="mp-ovi">🗺</span><div class="tx" style="flex:1"><b>اكتب الخطة الرئيسية للمشروع</b><small class="mut">من أين بدأت، المراحل، وإلى أين تنتهي — في دقيقتين من مثال جاهز.</small></div><span class="btn sm p">ابدأ ←</span></div>`;
+  return `<div class="card mp-ov2 clk" data-a="tab" data-id="master" title="افتح الخطة الرئيسية"><div class="ch"><b>🗺 الخطة الرئيسية</b><small class="mut">${esc(S.M.start.title||'')} ← ${esc(S.M.end.title||'')}</small><span class="sp"></span>${paceB(S.pace)}</div>
+    ${journeyH(S,false)}<div class="row mut" style="font-size:.82rem;gap:14px"><span>الإنجاز <b>${S.pr??0}%</b></span><span>الوقت <b>${S.el??'—'}%</b></span><span>الآن: <b>${S.cur?esc((S.cur.icon||'')+' '+S.cur.name):'—'}</b></span><span>المتبقي <b>${S.left==null?'—':durTxt(Math.max(0,S.left))}</b></span></div></div>`;
+}
+const _ov=VIEWS.overview;VIEWS.overview=()=>_ov().replace('</div>\n  <div class="grid g4">','</div>\n  '+overviewMasterH()+'\n  <div class="grid g4">');
+const _rem=reminders;reminders=function(){const R=_rem();const S=mStats();if(S){S.P.forEach(ph=>{if(phSt(ph)==='late')R.unshift({i:'🗺',t:`مرحلة «${ph.name}» تجاوزت موعدها (${dL(ph.to)}) بإنجاز ${phProg(ph)}%`,lv:'bad',go:'master'})});
+  if(S.pace!=null&&S.pace<-10)R.push({i:'🗺',t:`الخطة الرئيسية متأخرة ${-S.pace}% عن الوقت المنقضي`,lv:'warn',go:'master'})}return R};
+const msOf=id=>{const[a,b]=id.split(':'),ph=DB.master&&DB.master.phases.find(x=>x.id===a);return[ph,ph&&(ph.ms||[]).find(x=>x.id===b)]};
+Object.assign(ACT,{
+  'm-example':()=>{DB.master=exampleMaster();save();render();toast('📋 أُضيفت خطة مثال — عدّلها لتطابق قصتك')},
+  'm-blank':()=>{masterModal()},'m-edit':()=>masterModal(),'m-exok':()=>{if(DB.master){delete DB.master.example;save();render()}},
+  'ph-new':()=>phaseModal(null),'ph-edit':id=>phaseModal(id),
+  'ph-done':id=>{const ph=DB.master.phases.find(x=>x.id===id);if(!ph)return;ph.done=!ph.done;save();render();toast(ph.done?'✓ اكتملت مرحلة «'+ph.name+'»':'↺ أُعيد فتح المرحلة')},
+  'ms-t':id=>{const[ph,m]=msOf(id);if(!m)return;m.done=!m.done;m.at=m.done?TODAY():'';save();render();if(m.done){toast(phSt(ph)==='done'?'🎉 اكتملت مرحلة «'+ph.name+'»':'✓ '+m.t)}},
+  'ms-del':id=>{const[ph,m]=msOf(id);if(!m||!confirm('حذف المحطة «'+m.t+'»؟'))return;ph.ms=ph.ms.filter(x=>x!==m);save();render()},
+  'met-new':()=>metModal(null),'met-edit':id=>metModal(id)
+});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.msadd)return;e.preventDefault();const v=t.value.trim();if(!v)return;
+  const ph=DB.master.phases.find(x=>x.id===t.dataset.msadd);if(!ph)return;(ph.ms=ph.ms||[]).push({id:uid('ms'),t:v,done:false,at:''});save();render();const n=$(`[data-msadd="${ph.id}"]`);if(n)n.focus()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.in)return;const[k,a]=t.dataset.in.split(':');
+  if(k==='met'){const x=(DB.master.metrics||[]).find(y=>y.id===a);if(x){x.c=t.value.trim()===''?'':N(t.value);save();render()}}
+  else if(k==='pphase'&&t.value){const p=DB.projects.find(x=>x.id===a);if(p){p.phase=t.value;save();render();toast('🔗 رُبط «'+p.name+'» بالمرحلة')}}},true);
+
 /* ═════ البيانات التجريبية (واقعية لبزنس تصوير وفيديو في البحرين) ═════ */
 // كل المعرّفات تبدأ بـ d- وثابتة، حتى لا تتكرر عند فتح الصفحة في جهازين ثم المزامنة
 function demo(){
   const o=D0(),cm=curYM(),Y=+cm.slice(0,4),y=String(Y),ny=String(Y+1),m=k=>addM(cm,k),d=(ym,day)=>ym+'-'+pad(day),T=TODAY();
-  o.demo=true;Object.assign(o.settings,{budget:3000,monthly:800,alloc:{biz:400,mkt:600,sales:200,buy:1000}});
+  o.demo=true;o.master=exampleMaster();Object.assign(o.settings,{budget:3000,monthly:800,alloc:{biz:400,mkt:600,sales:200,buy:1000}});
   const I=(id,title,desc,dept,brand,cost,ret,effort,risk,impact,months,tags,cr)=>({id:'d-'+id,title,desc,dept,brand,cost,ret,effort,risk,impact,months,tags,status:'open',created:d(cr,5)});
   o.ideas=[
     I('i1','اشتراك شهري لتصوير منتجات المطاعم','باقة ثابتة: 20 صورة + 4 ريلز شهريًا للمطاعم والكافيهات بعقد 6 أشهر.','sales','Shuaib Studio',300,6000,2,2,4,1,['اشتراكات','مطاعم'],m(-2)),
