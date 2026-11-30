@@ -1574,6 +1574,7 @@ html.locked body>*:not(#gate){display:none !important}
 #gate-err{min-height:1.2rem;margin-top:.6rem;font-size:.82rem;color:var(--danger,#c25c5c)}
 </style>
 <script src="theme.js"></script>
+<script src="auth-timeout.js"></script>
 <script src="motion.js" defer></script>
 </head>
 <body>
@@ -3946,6 +3947,19 @@ function gateRefresh(){
   if(e)e.textContent=sbAuth?'':(sbCfg().key?(gateMsg||''):A_('لم يُضبط مفتاح Supabase بعد (supabase-config.js).','Supabase key is not set (supabase-config.js).'));
 }
 let gateMsg='';
+// ── الخروج (يدوي أو تلقائي بعد عدم النشاط): حفظ التعديلات أولًا، ثم إلغاء الجلسة في Supabase (هذا الجهاز فقط)، ثم شاشة الدخول. البيانات تبقى في المتصفح (قرار المالك) ──
+async function sbSignOut(reason,remote){
+  if(!remote&&sbAuth){
+    try{if(typeof svDirty==='function'&&svDirty()&&typeof syncPush==='function')await Promise.race([syncPush(),new Promise(r=>setTimeout(r,6000))])}catch(e){}
+    try{const c=sbCfg();await fetch(c.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+sbAuth.access}})}catch(e){}
+  }
+  sbSave(null);sbMsg='';gateMsg=AuthTimeout.outMsg('owner');
+  document.querySelectorAll('.modal.show,.pr-modal.show').forEach(m=>m.classList.remove('show'));
+  sbRender();
+}
+if(!sbAuth)gateMsg=AuthTimeout.outMsg('owner');
+AuthTimeout.start('owner',{active:()=>!!sbAuth,onLogout:(r,remote)=>sbSignOut(r,remote),
+  onStay:async()=>{if(sbAuth&&sbAuth.refresh){try{sbSave(await sbToken({refresh_token:sbAuth.refresh},'refresh_token'))}catch(e){}}}});
 function sbRender(){
   gateRefresh();svUpdate();
   const b=document.getElementById('sb-box');if(!b)return;
@@ -3963,19 +3977,19 @@ document.addEventListener('submit',async e=>{
     try{
       const a=await sbToken({email:sbUserEmail(document.getElementById('gate-user').value),password:document.getElementById('gate-pass').value},'password');
       if(String(a.email||'').toLowerCase()!==SB_OWNER){gateMsg=A_('هذا الحساب غير مصرّح له بدخول لوحة التحكم (استخدم صفحة الموظفين).','This account is not allowed to open the dashboard (use the staff page).');gateRefresh();btn.disabled=false;return}
-      sbSave(a);
+      sbSave(a);AuthTimeout.signedIn('owner');
       document.getElementById('gate-pass').value='';sbMsg='';sbRender();sbSync();syncPull();
     }catch(err){gateMsg=A_('اسم المستخدم أو كلمة المرور غير صحيحة.','Wrong username or password.');gateRefresh()}
     btn.disabled=false;return;
   }
   if(e.target.id!=='sb-form')return;e.preventDefault();
-  try{const a=await sbToken({email:sbUserEmail(document.getElementById('sb-email').value),password:document.getElementById('sb-pass').value},'password');if(String(a.email||'').toLowerCase()!==SB_OWNER)throw new Error(A_('حساب غير مصرّح','Account not allowed'));sbSave(a);sbMsg='';sbRender();sbSync();syncPull()}
+  try{const a=await sbToken({email:sbUserEmail(document.getElementById('sb-email').value),password:document.getElementById('sb-pass').value},'password');if(String(a.email||'').toLowerCase()!==SB_OWNER)throw new Error(A_('حساب غير مصرّح','Account not allowed'));sbSave(a);AuthTimeout.signedIn('owner');sbMsg='';sbRender();sbSync();syncPull()}
   catch(err){sbMsg=A_('فشل الدخول: ','Sign-in failed: ')+String(err.message||err);sbRender()}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='sb-sync'){sbSync(true);syncPull()}
-  else if(b.id==='sb-out'){sbSave(null);sbMsg='';sbRender()}
+  else if(b.id==='sb-out'){AuthTimeout.signOut('owner','manual')}
   else if(b.id==='sb-adv'){sbAdvOpen=!sbAdvOpen;sbRender()}
   else if(b.id==='sb-wipe')wipeAll();
 });
@@ -5213,7 +5227,7 @@ function accErr(m){m=String(m||'');
   if(/PGRST202|Could not find the function|staff_acc/.test(m))return A_('دوال الحسابات غير موجودة — شغّل ملف supabase/staff_accounts.sql في Supabase مرة واحدة.','Account functions missing — run supabase/staff_accounts.sql in Supabase once.');
   if(/username taken/.test(m))return A_('اسم المستخدم مستخدم مسبقًا','Username already taken');
   if(/bad username/.test(m))return A_('اسم المستخدم من 2 إلى 32 حرفًا بدون مسافات','Username: 2–32 characters, no spaces');
-  if(/short password/.test(m))return A_('كلمة السر 4 أحرف أو أرقام على الأقل','Password must be at least 4 characters');
+  if(/short password/.test(m))return A_('كلمة السر 10 أحرف أو أرقام على الأقل','Password must be at least 10 characters');
   if(/not allowed/.test(m))return A_('هذا لحساب صاحب الاستوديو فقط','Owner account only');
   return m.slice(0,160)}
 function accDraw(){const a=document.activeElement;if(document.getElementById('page-settings')?.classList.contains('active')&&!(a&&a.closest&&a.closest('#settings-root')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))renderSettings()}
@@ -5246,7 +5260,7 @@ function accountsCard(){
   <form data-acc-add autocomplete="off" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.9rem">
     <label style="${lb};flex:1;min-width:110px">${A_('اسم المستخدم','Username')}<input class="bz-in" name="u" maxlength="32" placeholder="ali" dir="ltr" autocapitalize="none" spellcheck="false" required></label>
     <label style="${lb};flex:1.3;min-width:130px">${A_('الاسم الظاهر','Display name')}<input class="bz-in" name="n" maxlength="60" list="acc-team" placeholder="${A_('علي','Ali')}"></label>
-    <label style="${lb};flex:1;min-width:120px">${A_('كلمة السر','Password')}<input class="bz-in" name="p" type="text" dir="ltr" autocomplete="new-password" minlength="4" required></label>
+    <label style="${lb};flex:1;min-width:120px">${A_('كلمة السر','Password')}<input class="bz-in" name="p" type="text" dir="ltr" autocomplete="new-password" minlength="10" required></label>
     <button class="btn-gold" type="submit"${ACC.busy?' disabled':''}>+ ${A_('إضافة','Add')}</button></form>
   <h4 style="margin:.2rem 0 .4rem;font-size:.9rem">${A_('الحسابات','Accounts')} (${L.length}) <button class="btn-sm" type="button" data-acc-reload style="margin-inline-start:.4rem">↻</button></h4>
   ${ACC.list===null&&!ACC.err?`<p class="pr-hint">${A_('… جارٍ التحميل','… loading')}</p>`:L.length?L.map(row).join(''):`<p class="pr-hint">${A_('لا توجد حسابات بعد','No accounts yet')}</p>`}
@@ -5261,14 +5275,14 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches)retu
   if(f.matches('[data-acc-add]')){e.preventDefault();
     const u=accNorm(f.u.value),n=f.n.value.trim(),pw=accDig(f.p.value);
     if(!accOkUser(u)){note(accErr('bad username'));f.u.focus();return}
-    if(pw.length<4){note(accErr('short password'));f.p.focus();return}
+    if(pw.length<10){note(accErr('short password'));f.p.focus();return}
     if(await accRun('staff_acc_save',{p_old:null,p_user:u,p_name:n,p_pass:pw,p_active:true},A_('✓ أُضيف الحساب — نُسخت بيانات الدخول','✓ Account added — sign-in details copied'))){
       try{navigator.clipboard.writeText(A_(`صفحة الموظفين: ${accLink()}\nاسم المستخدم: ${u}\nكلمة السر: ${pw}`,`Staff page: ${accLink()}\nUsername: ${u}\nPassword: ${pw}`))}catch(x){}}
     return}
   if(f.matches('[data-acc-ed]')){e.preventDefault();
     const old=f.dataset.accEd,u=accNorm(f.u.value),pw=accDig(f.p.value);
     if(!accOkUser(u)){note(accErr('bad username'));f.u.focus();return}
-    if(pw&&pw.length<4){note(accErr('short password'));f.p.focus();return}
+    if(pw&&pw.length<10){note(accErr('short password'));f.p.focus();return}
     accRun('staff_acc_save',{p_old:old,p_user:u,p_name:f.n.value.trim(),p_pass:pw||null,p_active:f.a.checked},pw?A_('✓ حُفظ — كلمة السر تغيّرت','✓ Saved — password changed'):A_('✓ حُفظ','✓ Saved'))}
 });
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-acc-del],[data-acc-reload],[data-st-go="accounts"]');if(!t)return;

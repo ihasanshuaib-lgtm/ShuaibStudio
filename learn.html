@@ -97,6 +97,7 @@ textarea.in2{min-height:220px;resize:vertical;line-height:1.7}
 </style>
 <script src="supabase-config.js"></script>
 <script src="theme.js"></script>
+<script src="auth-timeout.js"></script>
 <script src="motion.js" defer></script>
 </head>
 <body>
@@ -115,6 +116,9 @@ const fDate=d=>new Date(d).toLocaleDateString('ar-BH-u-nu-latn',{day:'numeric',m
 const token=(new URLSearchParams(location.hash.slice(1)).get('t')||'').trim();
 let owner=null;try{const a=JSON.parse(localStorage.getItem('ss_sb')||'null');if(a&&a.access&&a.email===OWNER)owner=a}catch(e){}
 const asOwner=!token&&!!owner;
+// المالك (بدون رابط الموظف): نفس جلسة لوحة التحكم ونفس الخروج التلقائي؛ الخروج يعيده لشاشة دخول لوحة التحكم
+if(asOwner)AuthTimeout.start('owner',{active:()=>{try{return !!localStorage.getItem('ss_sb')}catch(e){return false}},
+  onLogout:async(r,remote)=>{if(!remote&&owner){await fetch(C.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+owner.access}}).catch(()=>{});try{localStorage.removeItem('ss_sb')}catch(e){}}location.replace('main.html')}});
 const C=window.SB||{};
 let ME=null,L=[],V={sec:'all',tag:'',q:''};
 

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var _t=localStorage.getItem('ss_theme');if(_t==='dark'||(!_t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <style>
 /* ═════════════ الألوان والأساسيات ═════════════ */
 *{box-sizing:border-box}
@@ -392,6 +392,16 @@ html[data-theme="dark"] .mp-ph{border-color:#2f2924}
 </style>
 <script src="supabase-config.js"></script>
 <script src="theme.js"></script>
+<script src="auth-timeout.js"></script>
+<script>
+// صفحة المالك فقط: بلا جلسة لوحة التحكم ← شاشة الدخول في main.html. ونفس الخروج التلقائي بعد عدم النشاط.
+(function(){var on=function(){try{var a=JSON.parse(localStorage.getItem('ss_sb')||'null');return !!(a&&a.access)}catch(e){return false}};
+  if(!on()){location.replace('main.html');return}
+  AuthTimeout.start('owner',{active:on,onLogout:async function(r,remote){
+    if(!remote){try{var a=JSON.parse(localStorage.getItem('ss_sb')||'null'),c=window.SB||{};if(a&&a.access)await fetch(c.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+a.access}})}catch(e){}
+      try{localStorage.removeItem('ss_sb')}catch(e){}}
+    location.replace('main.html')}});})();
+</script>
 </head>
 <body>
 <header class="top">

@@ -1,0 +1,7 @@
+# ملفات لا تُنشر على الموقع (تكشف تصميم قاعدة البيانات أو أدوات داخلية)
+AGENTS.md
+supabase/
+scripts/
+private/
+*.sql
+.claude/

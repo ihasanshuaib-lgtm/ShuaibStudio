@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#efebe6">
 <title>شعيب استوديو | جدول التصوير</title>
 <script src="supabase-config.js"></script>
+<script src="auth-timeout.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 // تنسيق الوقت 12 ساعة: "17:05" ← "5:05 PM" (يُترك أي نص آخر كما هو)
@@ -359,7 +360,7 @@ async function load(){
     let v;
     if(auth.tok){
       const j=await rpc('staff_sched',{p_tok:auth.tok});
-      if(!j){saveAuth(null);sessions=[];loaded=false;G('gate-err').textContent='انتهت الجلسة أو تغيّرت كلمة السر — سجّل الدخول من جديد.';loadNames();return}
+      if(!j){saveAuth(null);sessions=[];loaded=false;closeM&&closeM();G('gate-err').textContent=AuthTimeout.outMsg('staff')||'انتهت الجلسة أو تغيّرت كلمة السر — سجّل الدخول من جديد.';loadNames();return}
       v=j.value;if(j.name&&j.name!==auth.name){auth.name=j.name;saveAuth(auth)}
     }else{
       const rows=await req('staff_schedule?key=eq.sched&select=value');
@@ -600,7 +601,20 @@ G('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 G('print').addEventListener('click',()=>window.print());
 G('refresh').addEventListener('click',()=>{lastSig='';load()});
-G('logout').addEventListener('click',()=>{if(auth&&auth.tok)rpc('staff_logout',{p_tok:auth.tok}).catch(()=>{});saveAuth(null);sessions=[];loaded=false;lastSig='';st.ph=null;ls('ss_staff_ph',null);loadNames()});
+// ── الخروج (يدوي أو تلقائي بعد عدم النشاط — auth-timeout.js): إلغاء الجلسة في السيرفر ثم شاشة الدخول؛ يُخرج كل التبويبات ──
+async function signOut(reason,remote){
+  if(!remote&&auth){
+    if(auth.tok)await rpc('staff_logout',{p_tok:auth.tok}).catch(()=>{});
+    else if(auth.access){const c=cfg();await fetch(c.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+auth.access}}).catch(()=>{})}
+  }
+  try{closeM()}catch(e){}
+  saveAuth(null);sessions=[];loaded=false;lastSig='';st.ph=null;ls('ss_staff_ph',null);G('gate-err').textContent=AuthTimeout.outMsg('staff');loadNames();
+}
+// النشاط يُبلَّغ للسيرفر (مرة كل 30 ثانية بالأكثر) فيبقى السيرفر يعرف أن الموظف نشط؛ والتحديث التلقائي كل 15 ثانية لا يُحتسب نشاطًا
+const touchSrv=()=>{if(auth&&auth.tok)rpc('staff_touch',{p_tok:auth.tok}).catch(()=>{})};
+AuthTimeout.start('staff',{active:()=>!!auth,onLogout:(r,remote)=>signOut(r,remote),onActivity:touchSrv,onStay:touchSrv});
+if(!auth)G('gate-err').textContent=AuthTimeout.outMsg('staff');
+G('logout').addEventListener('click',()=>AuthTimeout.signOut('staff','manual'));
 G('gate-form').addEventListener('submit',async e=>{
   e.preventDefault();
   const btn=G('gate-btn'),err=G('gate-err');btn.disabled=true;err.textContent='';
@@ -617,7 +631,7 @@ G('gate-form').addEventListener('submit',async e=>{
     if(!a&&old)a=await token({email:toEmail(u),password:pw},'password').catch(()=>null);
     if(!a)throw new Error('bad');
     st.ph=null;ls('ss_staff_ph',null);
-    saveAuth(a);ls('ss_staff_last',u.toLowerCase());G('gate-pass').value='';err.textContent='';load();
+    saveAuth(a);AuthTimeout.signedIn('staff');ls('ss_staff_last',u.toLowerCase());G('gate-pass').value='';err.textContent='';load();
   }catch(x){err.textContent='اسم المستخدم أو كلمة السر غير صحيحة.'}
   btn.disabled=false;
 });
