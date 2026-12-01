@@ -1280,10 +1280,6 @@ html[data-theme="dark"] .st-nav{border-color:rgba(255,255,255,.05)}
 .mx-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}
 .mx-tg[aria-checked="true"] .mx-sw{background:var(--sage-d)}.mx-tg[aria-checked="true"] .mx-sw::after{inset-inline-start:20px}
 .mx-pre{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.2rem 0 .3rem}
-.bh-now{display:flex;gap:.7rem;align-items:center;padding:.7rem .8rem;border-radius:14px;background:var(--off);margin-bottom:.6rem}.bh-now .bh-ic{font-size:1.6rem}.bh-now b{display:block;font-size:.9rem}.bh-now small{font-size:.75rem;color:var(--muted)}
-.bh-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.35rem;margin-bottom:.8rem}.bh-times div{display:flex;justify-content:space-between;gap:.5rem;padding:.45rem .65rem;border:1px solid var(--border);border-radius:11px;font-size:.8rem}.bh-times b{font-variant-numeric:tabular-nums}
-.bh-pv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem}.bh-pv button{display:flex;align-items:center;gap:.5rem;padding:.45rem .55rem;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:.8rem;cursor:pointer;text-align:start}.bh-pv button:hover{background:var(--off)}.bh-pv button.on{border-color:var(--sage-d);background:var(--off);font-weight:700}.bh-pv i{flex:none;width:30px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-
 .mo-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
 .mo-opts button{display:flex;flex-direction:column;gap:.15rem;align-items:flex-start;text-align:start;border:1px solid var(--border);background:transparent;border-radius:14px;padding:.6rem .7rem;font:inherit;cursor:pointer;color:var(--text)}
 .mo-opts button b{font-size:.85rem}.mo-opts button small{font-size:.7rem;color:var(--muted);line-height:1.35}
@@ -5198,33 +5194,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mo],[data-mo-play]');if(!b)return;
   if(b.dataset.moPlay!==undefined){moPlay();return}
   const k=b.dataset.mo,v=b.dataset.v;moSave(t=>{if(v)t[k]=v;else delete t[k]});if(k==='mPage')setTimeout(moPlay,30)});
-// ── الهوية البحرينية (siteTheme.bh — تُحفظ فورًا مثل الحركة) ← golden-hour.js في صفحة الحجز ──
-const BH_FEAT=[
- ['live','🌅','الساعة الذهبية الحية','Live golden hour','ألوان صفحة الحجز تتغيّر تدريجيًا مع الشمس الحقيقية في البحرين: ليل، ساعة زرقاء، ساعة ذهبية، نهار. يصبح «🌅 حي» الوضع الافتراضي للزوار، ويبقى لهم اختيار فاتح أو داكن.','Booking-page colours shift gradually with the real sun in Bahrain: night, blue hour, golden hour, day. “🌅 Live” becomes the default for visitors; they can still pick light or dark.'],
- ['badge','🕰','شارة الوقت','Time badge','تحت عنوان صفحة الحجز: «🌅 الساعة الذهبية الآن — الغروب بعد 23 دقيقة» أو «الساعة الذهبية بعد ساعتين». يستطيع الزائر إخفاءها.','Under the booking-page title: “Golden hour now — sunset in 23 minutes” or “Golden hour in 2 hours”. Visitors can hide it.']
-];
-const BH_PH=[['night','🌙','ليل','Night'],['bluem','🌌','زرقاء صباحية','Blue morning'],['goldm','🌄','ذهبية صباحية','Golden morning'],['day','☀️','نهار','Day'],['golde','🌅','ذهبية مسائية','Golden evening'],['bluee','🌆','زرقاء مسائية','Blue evening']];
-let BH_LD=false;
-function bhLoad(){if(BH_LD||window.GoldenHour)return;BH_LD=true;const s=document.createElement('script');s.src='golden-hour.js';s.onload=()=>{const el=G('bh-live');if(el)el.innerHTML=bhLive()};document.head.appendChild(s)}
-function bhLive(){
-  const GH=window.GoldenHour;if(!GH)return`<p class="pr-hint" style="margin:0">${A_('جارٍ حساب أوقات الشمس…','Calculating sun times…')}</p>`;
-  const T=GH.times(),c=GH.clock,ph=GH.phase(),s=GH.sun(),cur=BH_PH.find(p=>p[0]===ph)||BH_PH[0];
-  const row=(ic,ar,en,ms)=>`<div><span>${ic} ${A_(ar,en)}</span><b>${c(ms)}</b></div>`;
-  return `<div class="bh-now"><span class="bh-ic">${cur[1]}</span><div><b>${A_('الآن في البحرين: ','Now in Bahrain: ')}${A_(cur[2],cur[3])}</b><small>${A_('ارتفاع الشمس','Sun altitude')} <bdi dir="ltr">${s.altitude.toFixed(1)}°</bdi> · ${A_('الاتجاه','azimuth')} <bdi dir="ltr">${s.azimuth.toFixed(0)}°</bdi></small></div></div>
-   <div class="bh-times">${row('🌌','بداية الساعة الزرقاء','Blue hour starts',T.dawn)}${row('🌄','الشروق','Sunrise',T.sunrise)}${row('☀️','نهاية الذهبية الصباحية','Morning golden ends',T.goldenEnd)}${row('🌅','بداية الذهبية المسائية','Evening golden starts',T.golden)}${row('🌇','الغروب','Sunset',T.sunset)}${row('🌆','نهاية الساعة الزرقاء','Blue hour ends',T.dusk)}</div>
-   <div class="bh-pv">${BH_PH.map(([k,ic,ar,en])=>{const p=GH.palette(GH.mid(k));return`<button type="button" class="${k===ph?'on':''}" data-bh-pv="${k}" title="${A_('فتح صفحة الحجز بهذه المرحلة','Open the booking page in this phase')}"><i style="background:linear-gradient(135deg,${p.bg} 0 45%,${p.btnDeep} 45% 70%,${p.accent} 70%)"></i><span>${ic} ${A_(ar,en)}</span></button>`}).join('')}
-    <button type="button" data-bh-pv="demo"><i style="background:linear-gradient(90deg,#1b1917,#233044,#f3e9e1,#efebe6,#f1e2cc,#262741,#1b1917)"></i><span>▶ ${A_('يوم كامل في 24 ثانية','A whole day in 24 s')}</span></button></div>`;
-}
-function bhCard(){
-  bhLoad();const X=(thSaved()||{}).bh||{},on=k=>k==='badge'?X.badge!==false:!!X[k];
-  return card('🇧🇭 '+A_('الهوية البحرينية','Bahraini identity'),`<p class="pr-hint" style="margin-top:0">${A_('لمسات مستوحاة من البحرين لصفحة الحجز. كل ميزة تعمل فقط إذا فعّلتها هنا، وتُحفظ فورًا وتصل لكل الزوار.','Bahrain-inspired touches for the booking page. Each one works only when turned on here; it saves instantly and reaches every visitor.')}</p>
-   <div class="mx-list">${BH_FEAT.map(([k,ic,ar,en,dar,den])=>{const dis=k!=='live'&&!X.live;return`<button type="button" class="mx-tg" role="switch" aria-checked="${on(k)&&!dis}" data-bh="${k}"${dis?' disabled style="opacity:.55;cursor:not-allowed"':''}><i class="mx-sw" aria-hidden="true"></i><span><b>${ic} ${A_(ar,en)}</b><small>${A_(dar,den)}</small>${dis?`<em>${A_('فعّل الساعة الذهبية أولًا','Turn on the golden hour first')}</em>`:''}</span></button>`}).join('')}</div>
-   <div class="th-sec"><h4>☀️ ${A_('أوقات الشمس اليوم ومعاينة المراحل','Today’s sun times & phase preview')} <small>${A_('— اضغط مرحلة لفتح صفحة الحجز بألوانها (المعاينة تعمل حتى لو كانت الميزة متوقفة)','— tap a phase to open the booking page in its colours (works even while the feature is off)')}</small></h4><div id="bh-live">${bhLive()}</div></div>`);
-}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bh],[data-bh-pv]');if(!b||b.disabled)return;
-  if(b.dataset.bhPv){window.open('index.html?gh='+encodeURIComponent(b.dataset.bhPv),'_blank','noopener');return}
-  const k=b.dataset.bh;moSave(t=>{const X={...(t.bh||{})};if(k==='badge')X.badge=X.badge===false;else X[k]=!X[k];
-    Object.keys(X).forEach(x=>{if(X[x]===false&&x!=='badge')delete X[x]});if(Object.keys(X).length)t.bh=X;else delete t.bh})});
 // ── إعدادات الموقع العامة (الثيم/الحركة، الباقات، كودات الخصم): السحابة هي المرجع ──
 // كانت المزامنة ترفع نسخة هذا المتصفح كل مرة، فيمسح جهاز بنسخة أقدم ما حفظته (مثلًا الحركة ترجع off في اليوم التالي).
 // الآن: الرفع فقط عند الضغط على «حفظ»، وعند كل مزامنة نسحب القيم من السحابة. إن لم يوجد صف في السحابة نرفع المحلي مرة.
@@ -5235,6 +5204,7 @@ async function pullSiteCfg(force){
   try{
     const rows=await (await sbReq('site_config?select=key,value&key=in.(theme,catalog,popup)')).json(),m={};(rows||[]).forEach(r=>m[r.key]=r.value);
     let ch=false;
+    if(m.theme&&m.theme.bh){m.theme={...m.theme};delete m.theme.bh;setTimeout(()=>{TH_SENT=null;pushTheme()},400)}   // تنظيف لمرة واحدة: إعدادات «الهوية البحرينية» المحذوفة (2026-12-01)
     if(m.theme){TH_SENT=JSON.stringify(m.theme);if(JSON.stringify(m.theme)!==JSON.stringify(B.cfg.siteTheme||null)){B.cfg.siteTheme=m.theme;ch=true;if(window.SiteTheme){SiteTheme.cache(m.theme);if(!TH_PREV)SiteTheme.apply(m.theme)}}}
     else if(B.cfg.siteTheme)pushTheme();
     if(m.catalog){CT_SENT=JSON.stringify(m.catalog);if(!CT_DRAFT&&JSON.stringify(m.catalog)!==JSON.stringify(B.cfg.catalog||null)){B.cfg.catalog=m.catalog;ch=true}}
@@ -5332,7 +5302,6 @@ const ST_META=[
  ['📣','popup','صفحة الحجز','Booking page','النافذة المنبثقة','Pop-up','رسالة وكود خصم للزوار','Message & code for visitors'],
  ['🖌','theme','المظهر','Appearance','الألوان والثيم','Colors & theme','ألوان وخطوط كل الصفحات','Colors & fonts site-wide'],
  ['🎬','motion','المظهر','Appearance','الحركة والانتقالات','Motion','حركة الصفحات والأزرار','Page & button animation'],
- ['🇧🇭','bahrain','المظهر','Appearance','الهوية البحرينية','Bahraini identity','الساعة الذهبية وألوان الشمس','Golden hour & sun colours'],
  ['🎨','appearance','المظهر','Appearance','الوضع واللغة','Mode & language','فاتح/داكن والعربية/الإنجليزية','Light/dark & language'],
  ['🔐','accounts','النظام','System','الحسابات والصلاحيات','Accounts & roles','من يدخل أي صفحة','Who can access what'],
 ];
@@ -5371,7 +5340,6 @@ function renderSettings(){
   ${card('🎨 '+A_('المظهر واللغة','Appearance & language'),`<div class="bz-form">${sel('theme',A_('المظهر','Theme'),[['auto',A_('تلقائي (حسب الجهاز)','Auto (device)')],['light',A_('فاتح','Light')],['dark',A_('داكن','Dark')]])}<label>${A_('اللغة','Language')}<select class="bz-in" data-act="lang"><option value="ar"${lang==='ar'?' selected':''}>العربية</option><option value="en"${lang==='en'?' selected':''}>English</option></select></label></div>`)}
   ${themeCard()}
   ${motionCard()}
-  ${bhCard()}
   ${card('🛍 '+A_('الخدمات والأسعار','Services & prices'),`<p class="pr-hint">${A_('هذه القائمة تظهر في الفواتير وعروض الأسعار. الباقات وأسعار أدوار الفريق في «جلسات التصوير ← الفريق والإعدادات».','This list is used by invoices and quotations. Packages and team role rates live in Session Costs → Team & settings.')}</p>${SERVICES.map((s,i)=>`<div class="svc-ed"><input value="${escH(s.icon||'')}" data-sv="${i}" data-k="icon" aria-label="icon" style="text-align:center"><input value="${escH(s.ar)}" data-sv="${i}" data-k="ar" placeholder="الاسم بالعربي"><input class="hide-sm" value="${escH(s.en)}" data-sv="${i}" data-k="en" placeholder="English name"><input class="hide-sm" value="${escH(s.type)}" data-sv="${i}" data-k="type" placeholder="Type"><input type="number" step="0.001" min="0" value="${+s.unit||0}" data-sv="${i}" data-k="unit" aria-label="${A_('السعر','Price')}"><button type="button" class="remove-row" data-bz="st-svcdel" data-i="${i}" aria-label="${A_('حذف','Delete')}">✕</button></div>`).join('')}<button type="button" class="btn-sm" data-bz="st-svcadd">+ ${A_('خدمة جديدة','New service')}</button>`)}
   ${accountsCard()}</div></div>`;
   stLayout(R);

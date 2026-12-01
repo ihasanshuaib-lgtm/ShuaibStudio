@@ -958,13 +958,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #nt .bh-clock .bh-sub{font-size:10px}
 @media(max-width:560px){#nt .bh-clock .bh-sub{font-size:9px}#nt .bh-time{font-size:15px}}
 </style>
-<link rel="stylesheet" href="bahrain-identity.css">
 <script src="theme.js" data-mode="class"></script>
-<script src="golden-hour.js" data-gh="live"></script>
 <script src="motion.js" defer></script>
 </head>
 <body id="nt" class="light-mode">
-<script>window.GoldenHour&&GoldenHour.body()</script>
 
 <div class="moon-fx" aria-hidden="true">
   <div class="beam" id="moonBeam"><i class="halo"></i><i class="cone"></i><i class="core"></i></div>
@@ -984,7 +981,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="top-bar">
     <div class="studio-logo">شعيب استوديو</div>
     <div class="top-actions"><div class="bh-clock" id="bhClock" title="توقيت البحرين (GMT+3)"><div class="bh-time" id="bhTime">--:--:--</div><div class="bh-sub"><i></i>توقيت البحرين<span class="bh-date" id="bhDate"></span></div></div>
-    <button class="gh-btn" id="ghBtn" type="button" aria-pressed="false" hidden><span class="gh-sun" aria-hidden="true">🌅</span><span class="gh-l">حي</span></button>
     <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="الوضع الليلي" title="تبديل المظهر">
       <span class="spark"></span><span class="spark"></span><span class="spark"></span>
       <span class="knob">
@@ -1807,6 +1803,8 @@ const STUDIO_WHATSAPP = "97336659456"; // رقم الاستوديو مع رمز 
 const STUDIO_EMAIL = "studio@example.com";
 // ============================================
 
+// تنظيف بقايا «الساعة الذهبية» المحذوفة (2026-12-01): اختيار الثيم المحفوظ وإخفاء الشارة — الصفحة تعود لسلوكها الأصلي (فاتح، بلا حفظ)
+try{ localStorage.removeItem('ss_pub_theme'); sessionStorage.removeItem('gh-badge-x'); }catch(e){}
 const themeToggle = document.getElementById('themeToggle');
 // شعاع القمر: ينطلق من جهة القمر في المفتاح (بإحداثيات الصفحة) + غبار عائم
 const moonBeam = document.getElementById('moonBeam');
@@ -1831,12 +1829,8 @@ function syncThemeToggle(){
 }
 themeToggle.addEventListener('click', ()=>{
   document.body.classList.toggle('light-mode');
-  // الاختيار اليدوي يُحفظ ويُخرج من «الوضع الحي» (golden-hour.js)
-  if(window.GoldenHour) GoldenHour.setMode(document.body.classList.contains('light-mode') ? 'light' : 'dark');
   syncThemeToggle();
 });
-document.getElementById('ghBtn').addEventListener('click', ()=>{ if(window.GoldenHour) GoldenHour.setMode('live'); });
-document.addEventListener('goldenhour', syncThemeToggle);   // الوضع الحي يقلب فاتح/داكن حسب الشمس
 syncThemeToggle();
 
 // كودات الخصم تُدار من «الإعدادات» في main.html وتُحفظ في Supabase (جدول discount_codes).
