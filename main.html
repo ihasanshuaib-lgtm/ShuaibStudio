@@ -3893,7 +3893,7 @@ document.addEventListener('change',e=>{
     const ro=S.roles.find(x=>x.id==el.value)||{};s.lines.push({id,r:el.value,p:ro.p||'',a:rateOf(s.k,el.value)});pdPersist(1);pdRe(ro.p?'[data-pda="'+s.id+'|'+id+'"]':'[data-pdp="'+s.id+'|'+id+'"]')}
 });
 
-return{payDash,showNoPh:()=>{F={ph:'__none',pk:'',q:''};V.y=now.getFullYear();V.m=now.getMonth()+1;goPay();render()},data:()=>S,reload:()=>{try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm()}},persist,sessPrice,eqFee,spay,pkgName,conflicts,render,renderSchedule,periodStats,fromInvoice,openStaffReport,closeReport,openSession,newOn,addBooking,scheduleSnapshot,totals,photographerSummary,showStaffReport,staffPortal};
+return{agg,rName,payDash,showNoPh:()=>{F={ph:'__none',pk:'',q:''};V.y=now.getFullYear();V.m=now.getMonth()+1;goPay();render()},data:()=>S,reload:()=>{try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm()}},persist,sessPrice,eqFee,spay,pkgName,conflicts,render,renderSchedule,periodStats,fromInvoice,openStaffReport,closeReport,openSession,newOn,addBooking,scheduleSnapshot,totals,photographerSummary,showStaffReport,staffPortal};
 })();
 
 // ── حجوزات الزبائن (Supabase): تسجيل دخول صاحب الاستوديو ثم تحويل الحجوزات الجديدة إلى جلسات في التكاليف ──
@@ -5867,7 +5867,7 @@ document.addEventListener('change',e=>{
   if(d.bc==='theme')applyTheme();
 });
 
-return{bdata:()=>B,reload:()=>{B=load();if(!Array.isArray(B.cfg.discounts))B.cfg.discounts=[{code:'m10',pct:10,on:true},{code:'f15',pct:15,on:true}]},eqSync,ensurePortal,pvCleanup,fromBooking,bookingBanner,openClient,markRet,clearRet,back,pushPortals,pushDiscounts,pushCatalog,pushTheme,pullSiteCfg,pullPortal,portalPanel,portalDrop,clientOpts,stageOpts,dvLine,cfg,vatOf,dueFrom,applyTheme,toggleTheme,applyLang,renderPage,renderHome,newQuote,editQuote,viewQuote,waQuote,toInvoice,advisor};
+return{summary,period,dvStage,eqStats,catL,subL,expCats:()=>EXC,bdata:()=>B,reload:()=>{B=load();if(!Array.isArray(B.cfg.discounts))B.cfg.discounts=[{code:'m10',pct:10,on:true},{code:'f15',pct:15,on:true}]},eqSync,ensurePortal,pvCleanup,fromBooking,bookingBanner,openClient,markRet,clearRet,back,pushPortals,pushDiscounts,pushCatalog,pushTheme,pullSiteCfg,pullPortal,portalPanel,portalDrop,clientOpts,stageOpts,dvLine,cfg,vatOf,dueFrom,applyTheme,toggleTheme,applyLang,renderPage,renderHome,newQuote,editQuote,viewQuote,waQuote,toInvoice,advisor};
 })();
 
 
@@ -6734,7 +6734,7 @@ function lostTasks(){try{const b=JSON.parse(localStorage.getItem('ss_backup_befo
 function recoverLost(){const L=lostTasks();if(!L.tasks.length&&!L.types.length)return;D.tasks.push(...L.tasks);D.types.push(...L.types);persist();render();note(A_(`✓ استُعيدت ${L.tasks.length} مهمة`,`✓ Restored ${L.tasks.length} task(s)`))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-tk-recover]'))recoverLost()});
 function reload(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};D.tasks=Array.isArray(o.tasks)?o.tasks:[];D.types=Array.isArray(o.types)?o.types:[];D.del=Array.isArray(o.del)?o.del:[];D.days=o.days&&typeof o.days==='object'&&!Array.isArray(o.days)?o.days:{};if(o.dsImp)D.dsImp=1}catch(e){}render()}
-return{render,renderHome,reload,lost:lostTasks,data:()=>D};
+return{render,renderHome,reload,lost:lostTasks,data:()=>D,openEd};
 })();
 // ══ 🧹 دمج المكرر تلقائيًا (موظفون/عملاء/جلسات/فواتير/معدات) ══
 // كان التكرار يأتي من: (1) eqSync يستورد المعدات بمعرّفات عشوائية في كل جهاز فيتضاعف عند الدمج؛ (2) استيراد نفس الحجز في جهازين بنفس اللحظة؛
@@ -7066,5 +7066,6 @@ labels();
 window.GS={search,build,norm,phoneD,digs,idx:()=>IDX,open};
 })();
 </script>
+<script src="assistant.js" defer></script>
 </body>
 </html>
