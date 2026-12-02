@@ -156,6 +156,8 @@ input.in{width:90px;padding:.28rem .45rem;text-align:center}
 .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))}
 .hero h2{font-size:1.15rem;margin-bottom:6px}
 .formula{direction:ltr;text-align:center;font-weight:600;font-size:.92rem;background:var(--bg2);border-radius:10px;padding:10px;unicode-bidi:isolate}
+.inc-row{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr auto;gap:10px;align-items:end;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}.inc-t{align-self:center;min-width:0}.inc-row .fl{margin:0}
+@media(max-width:620px){.inc-row{grid-template-columns:1fr 1fr}.inc-t{grid-column:1/-1}.inc-row .btn{grid-column:1/-1}}
 .rk-row{display:grid;grid-template-columns:34px minmax(0,1fr) 150px;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
 .rk-row .n{font-weight:700;font-size:1.05rem;color:var(--muted);text-align:center}
 .why{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem}
@@ -484,7 +486,8 @@ function fix(o){
   ['ideas','projects','goals','mgoals','kpis','purchases','expenses'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   ['okr','competitors','campaigns','partners','experiments','decisions','habits','countdowns'].forEach(k=>{if(!Array.isArray(o.tools[k]))o.tools[k]=[]});
   o.projects.forEach(p=>{p.costs=Object.assign({equip:0,soft:0,mkt:0,staff:0,other:0},p.costs||{});if(!Array.isArray(p.tasks))p.tasks=[];if(!Array.isArray(p.calcs))p.calcs=[]});
-  o.ideas.forEach(i=>{if(!Array.isArray(i.tags))i.tags=[]});
+  o.ideas.forEach(i=>{if(!Array.isArray(i.tags))i.tags=[];if(!i.status)i.status='open'});   // فكرة بلا حالة كانت تُستبعد من المستشار
+  if(!Array.isArray(o.settings.brands))o.settings.brands=typeof o.settings.brands==='string'?o.settings.brands.split(/[,،]/).map(x=>x.trim()).filter(Boolean):D0().settings.brands;
   o.kpis.forEach(k=>{if(!k.vals||typeof k.vals!=='object')k.vals={}});
   if(o.master&&typeof o.master==='object'){const M=o.master;M.start=M.start||{};M.end=M.end||{};if(!Array.isArray(M.phases))M.phases=[];if(!Array.isArray(M.metrics))M.metrics=[];M.phases.forEach(p=>{if(!Array.isArray(p.ms))p.ms=[]})}else delete o.master;
   return o;
@@ -791,23 +794,29 @@ function ideaCard(i,x){
 }
 
 /* ── 3) المستشار الذكي ── */
+const ttl=i=>(i&&String(i.title||'').trim())||'(فكرة بدون عنوان)';
 VIEWS.advisor=()=>{
   const L=advise(),S=DB.settings,B=N(S.budget),ok=L.filter(x=>!x.incomplete),inc=L.filter(x=>x.incomplete);
   const first=ok.find(x=>!x.over)||ok[0],plan=ok.filter(x=>x.inBudget),over=ok.filter(x=>x.over);
   return `<div class="sec-h"><h2>🧠 المستشار الذكي</h2><p>يرتّب كل الأفكار المفتوحة بمعادلة واضحة، ويعيد الحساب فورًا عند تغيير الميزانية.</p></div>
   <div class="grid g3">
-    <div class="card span2 hero">${first?`<h2>👈 ابدأ بـ «${esc(first.i.title)}» أولًا</h2><p style="margin:0 0 8px">لأن: ${[...first.why.P].slice(0,4).join('، ')||'أعلى درجة أولوية بين الأفكار'}. تكلفتها ${money(first.cost)} وعائدها المتوقع ${money(first.ret)} خلال سنة${first.cost>0?` (×${fmt(first.ret/first.cost)})`:''}، بمدة ${fmt(first.mo)} شهر.</p><div class="row"><button class="btn p" data-a="idea-proj" data-id="${first.i.id}">🚀 حوّلها إلى مشروع</button><button class="btn" data-a="idea-edit" data-id="${first.i.id}">✎ مراجعة الأرقام</button></div>`:'<h2>أضف أفكارًا بتكلفتها وعائدها ليبدأ المستشار</h2>'}</div>
+    <div class="card span2 hero">${first?`<h2>👈 ابدأ بـ «${esc(ttl(first.i))}» أولًا</h2><p style="margin:0 0 8px">لأن: ${[...first.why.P].slice(0,4).join('، ')||'أعلى درجة أولوية بين الأفكار'}. تكلفتها ${money(first.cost)} وعائدها المتوقع ${money(first.ret)} خلال سنة${first.cost>0?` (×${fmt(first.ret/first.cost)})`:''}، بمدة ${fmt(first.mo)} شهر.</p><div class="row"><button class="btn p" data-a="idea-proj" data-id="${first.i.id}">🚀 حوّلها إلى مشروع</button><button class="btn" data-a="idea-edit" data-id="${first.i.id}">✎ مراجعة الأرقام</button></div>`:inc.length?`<h2>✍️ أكمل التكلفة والعائد ليبدأ الترتيب</h2><p style="margin:0">عندك ${inc.length} ${inc.length===1?'فكرة':'أفكار'} بدون تكلفة أو عائد. اكتبها في قسم «أكمل الأرقام» تحت، وتدخل الترتيب فورًا.</p>`:`<h2>💡 ما في أفكار مفتوحة بعد</h2><p style="margin:0 0 8px">أضف فكرة بتكلفتها والعائد المتوقع خلال سنة، والمستشار يرتّبها ويقترح من أين تبدأ.</p><div class="row"><button class="btn p" data-a="idea-new">+ فكرة جديدة</button><button class="btn" data-a="tab" data-id="ideas">بنك الأفكار ←</button></div>`}</div>
     <div class="card"><div class="ch"><b>💼 الميزانية المتاحة الآن</b></div>
       <div class="row"><input type="text" inputmode="decimal" id="adv-b" value="${B||''}" placeholder="0" style="flex:1;font-size:1.2rem;font-weight:700"><span>${esc(S.cur)}</span></div>
       <div class="hr"></div>${B?`<small>ضمن هذه الميزانية يمكنك تنفيذ <b>${plan.length}</b> فكرة بمجموع ${money(B-L.left)}، ويتبقى ${money(L.left)}.</small>`:'<small>أدخل الميزانية ليقترح المستشار ما يمكن تنفيذه الآن وينبّه للأفكار الأعلى منها.</small>'}</div>
   </div>
-  ${B&&plan.length?`<div class="card" style="margin-top:14px"><div class="ch"><b>✅ خطة الميزانية المقترحة</b></div><div class="chips">${plan.map((x,n)=>`<button class="chip" aria-pressed="true" data-a="idea-edit" data-id="${x.i.id}">${n+1}. ${esc(x.i.title)} — ${money(x.cost)}</button>`).join('')}</div></div>`:''}
-  ${over.length&&B?`<div class="card" style="margin-top:14px"><div class="ch"><b>⚠️ أفكار تكلفتها أعلى من الميزانية المتاحة</b></div><div class="list">${over.map(x=>`<div class="alert bad" data-a="idea-edit" data-id="${x.i.id}"><span>💸</span><span><b>${esc(x.i.title)}</b> — ${money(x.cost)} (تحتاج ${money(x.cost-B)} إضافية${N(S.monthly)?` ≈ ${Math.ceil((x.cost-B)/N(S.monthly))} شهر توفير`:''})</span></div>`).join('')}</div></div>`:''}
+  ${B&&plan.length?`<div class="card" style="margin-top:14px"><div class="ch"><b>✅ خطة الميزانية المقترحة</b></div><div class="chips">${plan.map((x,n)=>`<button class="chip" aria-pressed="true" data-a="idea-edit" data-id="${x.i.id}">${n+1}. ${esc(ttl(x.i))} — ${money(x.cost)}</button>`).join('')}</div></div>`:''}
+  ${over.length&&B?`<div class="card" style="margin-top:14px"><div class="ch"><b>⚠️ أفكار تكلفتها أعلى من الميزانية المتاحة</b></div><div class="list">${over.map(x=>`<div class="alert bad" data-a="idea-edit" data-id="${x.i.id}"><span>💸</span><span><b>${esc(ttl(x.i))}</b> — ${money(x.cost)} (تحتاج ${money(x.cost-B)} إضافية${N(S.monthly)?` ≈ ${Math.ceil((x.cost-B)/N(S.monthly))} شهر توفير`:''})</span></div>`).join('')}</div></div>`:''}
+  ${inc.length?`<div class="card" style="margin-top:14px"><div class="ch"><b>✍️ أكمل الأرقام (${inc.length})</b></div><p style="font-size:.84rem;margin:-2px 0 10px;color:var(--muted)">التكلفة والعائد المتوقع خلال سنة — تنحفظ تلقائيًا، والفكرة تدخل الترتيب أول ما تكتمل.</p>
+    <div class="list">${inc.map(x=>`<div class="inc-row"><div class="inc-t"><b>${esc(ttl(x.i))}</b> ${dtag(x.i.dept)}</div>
+      <label class="fl"><span>التكلفة (${esc(S.cur)})</span><input type="text" inputmode="decimal" data-adv-f="cost" data-id="${x.i.id}" value="${esc(has(x.i.cost)?x.i.cost:'')}" placeholder="مثال: 300"></label>
+      <label class="fl"><span>العائد خلال سنة (${esc(S.cur)})</span><input type="text" inputmode="decimal" data-adv-f="ret" data-id="${x.i.id}" value="${esc(has(x.i.ret)?x.i.ret:'')}" placeholder="مثال: 1200"></label>
+      <button class="btn sm" data-a="idea-edit" data-id="${x.i.id}">✎ التفاصيل</button></div>`).join('')}</div></div>`:''}
   <div class="card" style="margin-top:14px"><div class="ch"><b>🏆 الترتيب الكامل</b><small class="sp"></small><small>${ok.length} فكرة</small></div>
-    <div class="list">${ok.map((x,n)=>`<div class="rk-row"><span class="n">${n+1}</span><div style="min-width:0"><b>${esc(x.i.title)}</b> ${dtag(x.i.dept)} ${x.over?'<span class="badge b-bad">فوق الميزانية</span>':x.inBudget?'<span class="badge b-ok">ضمن الميزانية</span>':''}
+    <div class="list">${ok.map((x,n)=>`<div class="rk-row"><span class="n">${n+1}</span><div style="min-width:0"><b>${esc(ttl(x.i))}</b> ${dtag(x.i.dept)} ${x.over?'<span class="badge b-bad">فوق الميزانية</span>':x.inBudget?'<span class="badge b-ok">ضمن الميزانية</span>':''}
       <ul class="why">${x.why.P.map(t=>`<li class="p">＋ ${esc(t)}</li>`).join('')}${x.why.M.map(t=>`<li class="m">－ ${esc(t)}</li>`).join('')}</ul></div>
       <div class="rk-side"><div class="row"><div style="flex:1">${bar(x.score,scoreCol(x.score))}</div><b>${x.score}</b></div><small>💵 ${money(x.cost)} · 📈 ${money(x.ret)}</small><small>الأثر ${x.imp} · الجهد ${x.ef} · المخاطرة ${x.rk} · ${fmt(x.mo)} ش</small><button class="btn sm" data-a="idea-proj" data-id="${x.i.id}">🚀 مشروع</button></div></div>`).join('')||'<div class="empty">لا أفكار مكتملة التفاصيل</div>'}</div>
-    ${inc.length?`<div class="hr"></div><small>تحتاج تفاصيل قبل ترتيبها:</small><div class="chips" style="margin-top:6px">${inc.map(x=>`<button class="chip" data-a="idea-edit" data-id="${x.i.id}">✎ ${esc(x.i.title)}</button>`).join('')}</div>`:''}</div>
+    </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><div class="ch"><b>🧮 كيف تُحسب الدرجة؟</b></div>
       <div class="formula">(Return × Impact) ÷ (Cost × Effort × Risk) × 1/(1 + k × Months)</div>
@@ -820,9 +829,9 @@ VIEWS.advisor=()=>{
 };
 function aiPrompt(){
   const L=advise(),S=DB.settings;
-  return [`أنا صاحب بزنس تصوير وفيديو في البحرين بثلاثة براندات: ${S.brands.join('، ')}.`,`الميزانية المتاحة الآن: ${fmt(S.budget)} ${S.cur}، وأستطيع توفير ${fmt(S.monthly)} ${S.cur} شهريًا للتطوير.`,'',
+  return [`أنا صاحب بزنس تصوير وفيديو في البحرين، وعندي هذه البراندات: ${[].concat(S.brands||[]).join('، ')||'—'}.`,`الميزانية المتاحة الآن: ${fmt(S.budget)} ${S.cur}، وأستطيع توفير ${fmt(S.monthly)} ${S.cur} شهريًا للتطوير.`,'',
     'الأفكار (التكلفة، العائد المتوقع خلال سنة، الأثر/الجهد/المخاطرة من 5، المدة بالأشهر، درجة الأولوية عندي):',
-    ...L.map((x,n)=>`${n+1}. ${x.i.title} [${DEPTS[x.i.dept]?.s}، ${x.i.brand}]${x.incomplete?' — بدون تفاصيل':` — تكلفة ${fmt(x.cost)}، عائد ${fmt(x.ret)}، أثر ${x.imp}، جهد ${x.ef}، مخاطرة ${x.rk}، ${fmt(x.mo)} شهر، درجة ${x.score}`}${x.i.desc?' — '+x.i.desc:''}`),'',
+    ...L.map((x,n)=>`${n+1}. ${ttl(x.i)} [${DEPTS[x.i.dept]?.s}، ${x.i.brand}]${x.incomplete?' — بدون تفاصيل':` — تكلفة ${fmt(x.cost)}، عائد ${fmt(x.ret)}، أثر ${x.imp}، جهد ${x.ef}، مخاطرة ${x.rk}، ${fmt(x.mo)} شهر، درجة ${x.score}`}${x.i.desc?' — '+x.i.desc:''}`),'',
     'المشاريع الحالية:',...DB.projects.filter(p=>p.status!=='done').map(p=>`- ${p.name} (${PST[p.status][0]}، إنجاز ${prog(p)}%، تكلفة ${fmt(pCost(p))}، عائد شهري ${fmt(p.ret)})`),'',
     `صحة البزنس هذا الشهر: ${health(curYM())??'—'}/100.`,'',
     'المطلوب: رتّب الأولويات بعد مراجعة أرقامي (هل هي واقعية لسوق البحرين؟)، اذكر المخاطر والفرص التي فاتتني، واقترح خطة تنفيذ لـ90 يومًا بخطوات أسبوعية وميزانية لكل خطوة.'].join('\n');
@@ -1190,6 +1199,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tc[data-a]')){e.preventDefault();e.target.click()}});
 // حقول مضمّنة: [data-in="نوع:معرّف:…"]
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.advF){const i=DB.ideas.find(x=>x.id===t.dataset.id);if(!i)return;const v=t.value.trim();i[t.dataset.advF]=v===''?'':N(v);i.updated=TODAY();save();
+    if(has(i.cost)&&has(i.ret)){render();toast('✓ «'+ttl(i)+'» دخلت الترتيب')}else toast('✓ حُفظ — أكمل الحقل الثاني');return}
   if(t.dataset.in){const[k,a,b]=t.dataset.in.split(':');
     if(k==='goal'){const g=DB.goals.find(x=>x.id===a);g.current=N(t.value)}
     else if(k==='kpi'){const x=DB.kpis.find(y=>y.id===a);if(t.value.trim()==='')delete x.vals[b];else x.vals[b]=N(t.value)}
