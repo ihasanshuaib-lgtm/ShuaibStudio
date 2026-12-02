@@ -158,14 +158,19 @@ Deno.serve(async (req) => {
             cache_read: u.cache_read_input_tokens || 0, cache_write: u.cache_creation_input_tokens || 0 }),
         }).catch(() => {});
       } catch (e) {
-        let code = "server", status = 0;
+        let code = "server", status = 0, detail = "";
         if (e instanceof Anthropic.APIError) {
           status = e.status || 0;
-          code = status === 429 ? "busy" : status === 529 ? "overloaded" : status === 401 || status === 403 ? "config"
+          // رسالة Anthropic نفسها (لا تحتوي المفتاح أبدًا) — تظهر للمالك لتشخيص المشكلة بسرعة
+          const body = e.error as { error?: { message?: string } } | undefined;
+          detail = String(body?.error?.message || e.message || "").slice(0, 240);
+          code = status === 401 ? "bad_key" : status === 403 ? "no_access" : status === 429 ? "busy" : status === 529 ? "overloaded"
+            : status === 400 && /credit|billing|balance/i.test(detail) ? "credit"
+            : status === 404 && /model/i.test(detail) ? "bad_model"
             : status === 400 || status === 413 ? "bad_request" : "server";
         } else if (e instanceof Anthropic.APIConnectionError) code = "network";
-        console.error("assistant error", status, e instanceof Error ? e.message : e);
-        send({ t: "err", code, status });
+        console.error("assistant error", status, detail || (e instanceof Error ? e.message : e));
+        send({ t: "err", code, status, detail });
       }
       try { ctrl.close(); } catch { /* */ }
     },

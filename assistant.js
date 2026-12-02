@@ -251,7 +251,11 @@ const ERR = {
   busy: ['خدمة الذكاء الاصطناعي مشغولة الآن. أعد المحاولة بعد لحظات.', 'The AI service is busy right now. Try again in a moment.'],
   overloaded: ['خدمة الذكاء الاصطناعي عليها ضغط كبير الآن. أعد المحاولة بعد دقيقة.', 'The AI service is overloaded. Try again in a minute.'],
   server: ['حدث خطأ في الخادم. أعد المحاولة.', 'Server error. Try again.'],
-  config: ['مفتاح Anthropic غير صحيح أو غير مضبوط في Supabase Secrets (ANTHROPIC_API_KEY).', 'The Anthropic key is missing or invalid in Supabase Secrets (ANTHROPIC_API_KEY).'],
+  config: ['مفتاح Anthropic غير مضبوط في Supabase Secrets (ANTHROPIC_API_KEY).', 'The Anthropic key is not set in Supabase Secrets (ANTHROPIC_API_KEY).'],
+  bad_key: ['Anthropic رفضت المفتاح: غير صحيح أو محذوف. أنشئ مفتاحًا جديدًا من console.anthropic.com ثم: supabase secrets set ANTHROPIC_API_KEY=…', 'Anthropic rejected the key (wrong or revoked). Create a new one at console.anthropic.com, then: supabase secrets set ANTHROPIC_API_KEY=…'],
+  no_access: ['المفتاح صحيح لكن ما عنده صلاحية على هذا النموذج أو الخاصية. جرّب ASSISTANT_MODEL أو ASSISTANT_FALLBACK=off.', 'The key is valid but lacks access to this model or feature. Try another ASSISTANT_MODEL or ASSISTANT_FALLBACK=off.'],
+  credit: ['رصيد حساب Anthropic لا يكفي. أضف رصيدًا من console.anthropic.com ← Billing.', 'Your Anthropic credit balance is too low. Add credit at console.anthropic.com → Billing.'],
+  bad_model: ['اسم النموذج في ASSISTANT_MODEL غير موجود.', 'The model in ASSISTANT_MODEL does not exist.'],
   setup: ['الإعداد غير مكتمل: شغّل ملف supabase/assistant.sql في Supabase.', 'Setup incomplete: run supabase/assistant.sql in Supabase.'],
   notdeployed: ['المساعد غير منشور بعد في Supabase (Edge Function «assistant»).', 'The assistant Edge Function is not deployed yet.'],
   auth: ['انتهت جلسة الدخول. سجّل الدخول من جديد.', 'Your session expired. Sign in again.'],
@@ -260,7 +264,7 @@ const ERR = {
   too_long: ['المحادثة طويلة جدًا. ابدأ محادثة جديدة.', 'The conversation is too long. Start a new chat.'],
   refusal: ['لم أستطع إكمال هذا الطلب. جرّب صياغة أخرى.', 'I couldn’t complete this request. Try rephrasing it.']
 };
-const errText = e => { const k = ERR[e.code] ? e.code : 'server'; return A_(ERR[k][0], ERR[k][1]).replace('{n}', e.limit || 60).replace('{m}', e.retry_min || 60); };
+const errText = e => { const k = ERR[e.code] ? e.code : 'server'; return A_(ERR[k][0], ERR[k][1]).replace('{n}', e.limit || 60).replace('{m}', e.retry_min || 60) + (e.detail ? ' — ' + A_('رد Anthropic: ', 'Anthropic said: ') + e.detail : ''); };
 
 async function call(messages, round, onEv, signal){
   const c = window.SB || {};
@@ -291,7 +295,7 @@ async function call(messages, round, onEv, signal){
         const line = buf.slice(0, i); buf = buf.slice(i + 2);
         if(!line.startsWith('data: ')) continue;
         let o; try{ o = JSON.parse(line.slice(6)); }catch(e){ continue; }
-        if(o.t === 'end') end = o; else if(o.t === 'err') throw {code: o.code || 'server', status: o.status}; else onEv(o);
+        if(o.t === 'end') end = o; else if(o.t === 'err') throw {code: o.code || 'server', status: o.status, detail: o.detail}; else onEv(o);
       }
     }
   }catch(e){ if(e && (e.name === 'AbortError' || e.code)) throw e; throw {code: 'network'}; }
@@ -339,7 +343,7 @@ async function loop(){
     }
   }catch(e){
     if(e && e.name === 'AbortError'){ view.note(A_('⏹ أُوقف الرد.', '⏹ Stopped.')); }
-    else { lastErr = e; view.error(errText(e || {}), !['auth', 'forbidden', 'config', 'setup', 'notdeployed', 'too_long'].includes(e && e.code)); }
+    else { lastErr = e; view.error(errText(e || {}), !['auth', 'forbidden', 'config', 'bad_key', 'no_access', 'credit', 'bad_model', 'setup', 'notdeployed', 'too_long'].includes(e && e.code)); }
   }
   busy = false; ctl = null; save(); ui(); view.done();
 }
