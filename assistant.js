@@ -246,6 +246,7 @@ function runTool(name, input){
 const ERR = {
   offline: ['لا يوجد اتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة.', 'You are offline. Check your connection and try again.'],
   network: ['انقطع الاتصال بالخادم أثناء الرد. أعد المحاولة.', 'The connection dropped. Try again.'],
+  unreachable: ['تعذّر الوصول إلى المساعد. غالبًا الخادم (Edge Function «assistant») غير منشور في Supabase بعد، أو انقطع الإنترنت.', 'Can’t reach the assistant. Most likely the «assistant» Edge Function isn’t deployed in Supabase yet, or you’re offline.'],
   limit: ['وصلت إلى حد الاستخدام ({n} رسالة في الساعة). جرّب بعد {m} دقيقة.', 'You reached the usage limit ({n} messages an hour). Try again in {m} minutes.'],
   busy: ['خدمة الذكاء الاصطناعي مشغولة الآن. أعد المحاولة بعد لحظات.', 'The AI service is busy right now. Try again in a moment.'],
   overloaded: ['خدمة الذكاء الاصطناعي عليها ضغط كبير الآن. أعد المحاولة بعد دقيقة.', 'The AI service is overloaded. Try again in a minute.'],
@@ -270,7 +271,7 @@ async function call(messages, round, onEv, signal){
   let r;
   try{
     r = await go();
-  }catch(e){ if(e && e.name === 'AbortError') throw e; throw {code: navigator.onLine ? 'network' : 'offline'}; }
+  }catch(e){ if(e && e.name === 'AbortError') throw e; throw {code: navigator.onLine ? 'unreachable' : 'offline'}; }
   if(r.status === 401){   // التوكن انتهى ← تجديده مرة واحدة (نفس طريقة sbReq في main.html)
     if(!sbAuth.refresh) throw {code: 'auth'};
     try{ sbSave(await sbToken({refresh_token: sbAuth.refresh}, 'refresh_token')); }catch(e){ throw {code: 'auth'}; }
